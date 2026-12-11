@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UzBus Ticket — Ovozli Avtobus Bron Tizimi</title>
+  <title>UzBus Ticket — Ovozli va QR-Chiptali Avtobus Bron Tizimi</title>
   <style>
     :root {
       --bg: #070b14;
@@ -12,6 +12,10 @@
       --border: #26334d;
       --primary: #2563eb;
       --primary-light: #3b82f6;
+      --male: #2563eb;
+      --male-bg: rgba(37, 99, 235, 0.24);
+      --female: #ec4899;
+      --female-bg: rgba(236, 72, 153, 0.24);
       --accent: #10b981;
       --vip: #f59e0b;
       --vip-bg: rgba(245, 158, 11, 0.15);
@@ -29,22 +33,22 @@
 
     /* Navbar */
     .navbar {
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(17, 24, 39, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 15px 24px;
+      padding: 14px 24px;
       position: sticky;
       top: 0;
       z-index: 50;
     }
     .nav-inner {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
     .logo { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
     .logo span { color: #38bdf8; }
@@ -53,7 +57,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -61,6 +65,17 @@
       transition: 0.2s;
     }
     .nav-btn:hover { border-color: var(--primary-light); color: #60a5fa; }
+    .nav-select {
+      background: var(--surface-2);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
     .nav-btn.voice-on {
       border-color: #10b981;
       background: rgba(16, 185, 129, 0.14);
@@ -71,7 +86,7 @@
       color: #94a3b8;
     }
 
-    .main-wrap { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .main-wrap { max-width: 1260px; margin: 24px auto; padding: 0 20px; }
 
     /* Qidiruv paneli */
     .search-box {
@@ -179,7 +194,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .route-info h2 { font-size: 19px; margin-bottom: 8px; }
     .route-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
@@ -205,14 +220,14 @@
       background: rgba(59, 130, 246, 0.1);
       border: 1px solid rgba(59, 130, 246, 0.3);
       border-radius: 14px;
-      padding: 11px 16px;
-      margin-bottom: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
       font-size: 13px;
-      color: #93c5fd;
+      color: #bae6fd;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     /* Asosiy ishchi maydon */
@@ -279,7 +294,7 @@
       gap: 9px;
     }
     .seat {
-      height: 50px;
+      height: 52px;
       border-radius: 11px;
       border: 1.5px solid #10b981;
       background: rgba(16, 185, 129, 0.12);
@@ -300,22 +315,26 @@
     }
     .seat:hover:not(.booked) { transform: scale(1.05); filter: brightness(1.15); }
     .seat.selected {
-      background: var(--primary) !important;
-      border-color: #60a5fa !important;
+      background: #0ea5e9 !important;
+      border-color: #7dd3fc !important;
       color: #fff !important;
-      box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+      box-shadow: 0 0 15px rgba(14, 165, 233, 0.55);
     }
-    .seat.booked {
-      background: #1e293b !important;
-      border-color: #475569 !important;
-      color: #e2e8f0 !important;
-      cursor: pointer;
+    /* Erkak bron qilgan o'rindiq - KO'K */
+    .seat.booked-male {
+      background: var(--male-bg) !important;
+      border-color: var(--male) !important;
+      color: #93c5fd !important;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.3);
     }
-    .seat.booked:hover {
-      border-color: #f59e0b !important;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    /* Ayol bron qilgan o'rindiq - PUSHTI */
+    .seat.booked-female {
+      background: var(--female-bg) !important;
+      border-color: var(--female) !important;
+      color: #f9a8d4 !important;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.3);
     }
-    .seat small { font-size: 10px; font-weight: 600; margin-top: 1px; }
+    .seat small { font-size: 10px; font-weight: 700; margin-top: 1px; }
 
     /* O'ng panel */
     .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
@@ -327,9 +346,9 @@
       margin-bottom: 14px;
     }
     .chip {
-      background: rgba(59, 130, 246, 0.18);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #bae6fd;
       padding: 4px 11px;
       border-radius: 99px;
       font-size: 12px;
@@ -359,13 +378,13 @@
       transition: 0.2s;
     }
     .gender-btn.active-male {
-      border-color: #3b82f6;
-      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--male);
+      background: var(--male-bg);
       color: #93c5fd;
     }
     .gender-btn.active-female {
-      border-color: #ec4899;
-      background: rgba(236, 72, 153, 0.18);
+      border-color: var(--female);
+      background: var(--female-bg);
       color: #f9a8d4;
     }
 
@@ -445,42 +464,119 @@
     }
     .pay-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-    /* Modal */
+    /* Modal va Kattalashtirilgan Chipta Dizayni */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 20px;
+      padding: 18px;
     }
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 24px;
+      border-radius: 26px;
       max-width: 470px;
       width: 100%;
       padding: 24px;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
-    .ticket-card {
-      background: #090e1a;
-      border: 1.5px dashed #3b82f6;
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
+    .modal.tickets-modal-wide {
+      max-width: 680px;
     }
-    .qr-mock {
-      width: 60px;
-      height: 60px;
-      background: repeating-linear-gradient(45deg, #fff 0, #fff 4px, #000 4px, #000 8px);
-      border-radius: 8px;
-      border: 3px solid #fff;
-      flex-shrink: 0;
+
+    /* Zamonaviy avtobus fonli elektron chipta */
+    .luxury-ticket {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, rgba(11, 19, 38, 0.92), rgba(15, 23, 42, 0.95));
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .luxury-ticket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(37, 99, 235, 0.28), rgba(16, 185, 129, 0.14)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 320'%3E%3Cg fill='%2338bdf8' fill-opacity='0.14'%3E%3Crect x='110' y='75' width='560' height='150' rx='34'/%3E%3Crect x='145' y='100' width='95' height='52' rx='10' fill='%23090e1a' fill-opacity='0.65'/%3E%3Crect x='255' y='100' width='95' height='52' rx='10' fill='%23090e1a' fill-opacity='0.65'/%3E%3Crect x='365' y='100' width='95' height='52' rx='10' fill='%23090e1a' fill-opacity='0.65'/%3E%3Crect x='475' y='100' width='95' height='52' rx='10' fill='%23090e1a' fill-opacity='0.65'/%3E%3Crect x='585' y='100' width='62' height='82' rx='10' fill='%23090e1a' fill-opacity='0.65'/%3E%3Ccircle cx='215' cy='225' r='34' fill='%23090e1a' fill-opacity='0.8'/%3E%3Ccircle cx='215' cy='225' r='16' fill='%2338bdf8' fill-opacity='0.45'/%3E%3Ccircle cx='565' cy='225' r='34' fill='%23090e1a' fill-opacity='0.8'/%3E%3Ccircle cx='565' cy='225' r='16' fill='%2338bdf8' fill-opacity='0.45'/%3E%3Crect x='40' y='252' width='720' height='8' rx='4'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .ticket-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .ticket-content { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
+    .ticket-header-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ticket-badge {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .ticket-route-big {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .ticket-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 6px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .ticket-price-big {
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #34d399;
+    }
+    .qr-box-large {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .qr-box-large canvas {
+      width: 124px;
+      height: 124px;
+      display: block;
+    }
+    .qr-caption {
+      font-size: 10px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.6px;
     }
   </style>
 </head>
@@ -490,6 +586,12 @@
   <div class="nav-inner">
     <div class="logo">🚌 UzBus<span>Ticket</span></div>
     <div class="nav-actions">
+      <select class="nav-select" id="voiceLangSelect" title="AI Ovoz tili" onchange="changeVoiceLang()">
+        <option value="uz-UZ">🇺🇿 O'zbek tili</option>
+        <option value="ru-RU">🇷🇺 Русский язык</option>
+        <option value="en-US">🇺🇸 English</option>
+        <option value="tr-TR">🇹🇷 Türkçe</option>
+      </select>
       <button type="button" class="nav-btn voice-on" id="voiceToggleBtn" onclick="toggleVoice()">🔊 AI Ovoz: Yoniq</button>
       <button type="button" class="nav-btn" onclick="openTicketsModal()">🎫 Mening chiptalarim (<span id="myTicketsCount">0</span>)</button>
     </div>
@@ -563,8 +665,8 @@
 
   <!-- AI OVOZLI XABARNOMA SATRI -->
   <div class="voice-status-bar">
-    <span id="voiceLiveText">🤖 AI Ovozli Yordamchi: O'rindiqni bosing — bo'sh bo'lsa tanlanadi, band bo'lsa kim (Erkak yoki Ayol) band qilganini aytadi.</span>
-    <button type="button" class="nav-btn" style="padding:5px 10px; font-size:12px;" onclick="speak(document.getElementById('voiceLiveText').textContent)">▶ Qayta o'qish</button>
+    <span id="voiceLiveText">🤖 AI Ovozli Yordamchi tayyor. Tilni yuqoridan tanlang va o'rindiqni bosing.</span>
+    <button type="button" class="nav-btn" style="padding:6px 12px; font-size:12px;" onclick="speakCurrent(document.getElementById('voiceLiveText').textContent)">▶ O'qish</button>
   </div>
 
   <!-- 3. ASOSIY ISHCHI MAYDON -->
@@ -575,8 +677,8 @@
       <div class="legend">
         <div class="legend-item"><div class="box-sample" style="background:rgba(245,158,11,0.2); border:1.5px solid #f59e0b;"></div>Lyuks (1–4)</div>
         <div class="legend-item"><div class="box-sample" style="background:rgba(16,185,129,0.2); border:1.5px solid #10b981;"></div>Standart (5–40)</div>
-        <div class="legend-item"><div class="box-sample" style="background:#2563eb;"></div>Tanlangan</div>
-        <div class="legend-item"><div class="box-sample" style="background:#1e293b; border:1px solid #475569;"></div>Band (qulflangan)</div>
+        <div class="legend-item"><div class="box-sample" style="background:var(--male-bg); border:1.5px solid var(--male);"></div>Erkak (Ko'k)</div>
+        <div class="legend-item"><div class="box-sample" style="background:var(--female-bg); border:1.5px solid var(--female);"></div>Ayol (Pushti)</div>
       </div>
 
       <div class="bus-body">
@@ -675,9 +777,9 @@
 
 <!-- Mening chiptalarim Modal -->
 <div class="modal-backdrop" id="ticketsModal">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h3>🎫 Xarid qilingan chiptalar</h3>
+  <div class="modal tickets-modal-wide">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <h3>🎫 Elektron chiptalar (QR-kod bilan)</h3>
       <button type="button" class="nav-btn" onclick="closeModal('ticketsModal')">✕</button>
     </div>
     <div id="ticketsListContainer"></div>
@@ -716,29 +818,105 @@
   const EXTRA_KG_RATE = 0.10;
 
   let voiceEnabled = true;
+  let voiceLang = "uz-UZ";
   let selectedSeats = [];
   let selectedGender = "Erkak";
   let activeCardIndex = 0;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v4_bookings")) || {};
-  let myCards = JSON.parse(localStorage.getItem("uzbus_v4_cards")) || [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v5_bookings")) || {};
+  let myCards = JSON.parse(localStorage.getItem("uzbus_v5_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
-  let myTickets = JSON.parse(localStorage.getItem("uzbus_v4_tickets")) || [];
+  let myTickets = JSON.parse(localStorage.getItem("uzbus_v5_tickets")) || [];
 
-  // AI Ovozli funksiya (Web Speech API)
-  function speak(text) {
+  // Tanlangan 4 til bo'yicha ovozli xabar matnlari
+  const VOICE_MESSAGES = {
+    "uz-UZ": {
+      langChanged: "O'zbek tili tanlandi.",
+      voiceOn: "Ovozli yordamchi yoqildi.",
+      seatBookedMale: (n) => `${n}-o'rindiq band. Bu joyni erkak kishi band qilgan. Qayta bron qilib bo'lmaydi.`,
+      seatBookedFemale: (n) => `${n}-o'rindiq band. Bu joyni ayol kishi band qilgan. Qayta bron qilib bo'lmaydi.`,
+      seatSelected: (n, vip) => `${n}-o'rindiq ${vip ? "lyuks " : ""}tanlandi.`,
+      seatDeselected: (n) => `${n}-o'rindiq bekor tanlandi.`,
+      paymentDone: (g) => `To'lov muvaffaqiyatli o'tdi. ${g} yo'lovchi uchun chipta rasmiylashtirildi.`
+    },
+    "ru-RU": {
+      langChanged: "Выбран русский язык.",
+      voiceOn: "Голосовой помощник включён.",
+      seatBookedMale: (n) => `Место номер ${n} занято. Его забронировал мужчина. Повторное бронирование невозможно.`,
+      seatBookedFemale: (n) => `Место номер ${n} занято. Его забронировала женщина. Повторное бронирование невозможно.`,
+      seatSelected: (n, vip) => `Выбрано ${vip ? "люкс " : ""}место номер ${n}.`,
+      seatDeselected: (n) => `Выбор места номер ${n} отменён.`,
+      paymentDone: (g) => `Оплата прошла успешно. Билет оформлен для пассажира: ${g === "Erkak" ? "мужчина" : "женщина"}.`
+    },
+    "en-US": {
+      langChanged: "English voice selected.",
+      voiceOn: "Voice assistant enabled.",
+      seatBookedMale: (n) => `Seat ${n} is taken. It is booked by a male passenger and cannot be rebooked.`,
+      seatBookedFemale: (n) => `Seat ${n} is taken. It is booked by a female passenger and cannot be rebooked.`,
+      seatSelected: (n, vip) => `Seat ${n} ${vip ? "VIP " : ""}selected.`,
+      seatDeselected: (n) => `Seat ${n} unselected.`,
+      paymentDone: (g) => `Payment successful. Ticket issued for a ${g === "Erkak" ? "male" : "female"} passenger.`
+    },
+    "tr-TR": {
+      langChanged: "Türkçe dili seçildi.",
+      voiceOn: "Sesli asistan açıldı.",
+      seatBookedMale: (n) => `${n}. koltuk dolu. Bu koltuğu bir erkek yolcu ayırmış, tekrar ayrılamaz.`,
+      seatBookedFemale: (n) => `${n}. koltuk dolu. Bu koltuğu bir kadın yolcu ayırmış, tekrar ayrılamaz.`,
+      seatSelected: (n, vip) => `${n}. ${vip ? "lüks " : ""}koltuk seçildi.`,
+      seatDeselected: (n) => `${n}. koltuk seçimi kaldırıldı.`,
+      paymentDone: (g) => `Ödeme başarılı. ${g === "Erkak" ? "Erkek" : "Kadın"} yolcu için bilet oluşturuldu.`
+    }
+  };
+
+  function getMsg() {
+    return VOICE_MESSAGES[voiceLang] || VOICE_MESSAGES["uz-UZ"];
+  }
+
+  function pickBestVoice(langCode) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+
+    const prefix = langCode.split("-")[0].toLowerCase();
+    // 1. Aniq mos til ovozi
+    let v = voices.find(item => item.lang.toLowerCase() === langCode.toLowerCase());
+    if (v) return v;
+    // 2. Til prefiksi bo'yicha (masalan ru, en, tr)
+    v = voices.find(item => item.lang.toLowerCase().startsWith(prefix));
+    if (v) return v;
+    // 3. Agar o'zbekcha ovoz qurilmada bo'lmasa, eng tabiiy rus yoki ingliz ovozi
+    if (prefix === "uz") {
+      return voices.find(item => item.lang.toLowerCase().startsWith("ru")) ||
+             voices.find(item => item.lang.toLowerCase().startsWith("en")) ||
+             voices[0];
+    }
+    return voices[0];
+  }
+
+  function speakCurrent(text, overrideLang = null) {
+    const targetLang = overrideLang || voiceLang;
     document.getElementById("voiceLiveText").textContent = "🤖 " + text;
     if (!voiceEnabled || !("speechSynthesis" in window)) return;
+
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const uzOrRuVoice = voices.find(v => v.lang.toLowerCase().includes("uz")) || voices.find(v => v.lang.toLowerCase().includes("ru"));
-    if (uzOrRuVoice) utter.voice = uzOrRuVoice;
-    utter.lang = uzOrRuVoice ? uzOrRuVoice.lang : "uz-UZ";
-    utter.rate = 1.0;
+    const chosenVoice = pickBestVoice(targetLang);
+    if (chosenVoice) {
+      utter.voice = chosenVoice;
+      utter.lang = chosenVoice.lang;
+    } else {
+      utter.lang = targetLang;
+    }
+    utter.rate = 0.96;
+    utter.pitch = 1.02;
     window.speechSynthesis.speak(utter);
+  }
+
+  function changeVoiceLang() {
+    voiceLang = document.getElementById("voiceLangSelect").value;
+    speakCurrent(getMsg().langChanged, voiceLang);
   }
 
   function toggleVoice() {
@@ -747,12 +925,16 @@
     if (voiceEnabled) {
       btn.className = "nav-btn voice-on";
       btn.textContent = "🔊 AI Ovoz: Yoniq";
-      speak("Ovozli yordamchi yoqildi");
+      speakCurrent(getMsg().voiceOn);
     } else {
       btn.className = "nav-btn voice-off";
       btn.textContent = "🔇 AI Ovoz: O'chiq";
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
+  }
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = () => {};
   }
 
   function init() {
@@ -806,7 +988,7 @@
     populateDistricts("toRegion", "toDistrict");
     tDist.value = tempDist;
 
-    searchRoute(true);
+    searchRoute(false);
   }
 
   function getRouteKey() {
@@ -856,14 +1038,13 @@
     };
   }
 
-  function searchRoute(shouldSpeak = true) {
+  function searchRoute(shouldSpeak = false) {
     const fR = document.getElementById("fromRegion").value;
     const fD = document.getElementById("fromDistrict").value;
     const tR = document.getElementById("toRegion").value;
     const tD = document.getElementById("toDistrict").value;
 
     if (fR === tR && fD === tD) {
-      speak("Jo'nash va borish manzili bir xil bo'lishi mumkin emas");
       alert("Jo'nash va borish manzili bir xil bo'lishi mumkin emas!");
       return;
     }
@@ -890,10 +1071,6 @@
 
     renderSeats();
     updateOrderSummary();
-
-    if (shouldSpeak) {
-      speak(`${fR} ${fD} dan ${tR} ${tD} ga reys. Ketish ${info.departTime}, borish ${info.arriveTime}.`);
-    }
   }
 
   function renderSeats() {
@@ -904,6 +1081,7 @@
 
     const key = getRouteKey();
     const bookedMap = bookingsDB[key] || {};
+    const msg = getMsg();
 
     for (let i = 1; i <= TOTAL_SEATS; i++) {
       if ((i - 1) % 4 === 2) {
@@ -916,29 +1094,35 @@
       const genderLabel = bookedMap[i]; // "Erkak" yoki "Ayol"
       const isSelected = selectedSeats.includes(i);
 
+      let bookedClass = "";
+      if (genderLabel === "Erkak") bookedClass = " booked-male";
+      else if (genderLabel === "Ayol") bookedClass = " booked-female";
+
       const btn = document.createElement("div");
-      btn.className = "seat" + (isVip ? " vip" : "") + (genderLabel ? " booked" : "") + (isSelected ? " selected" : "");
+      btn.className = "seat" + (isVip ? " vip" : "") + bookedClass + (isSelected ? " selected" : "");
       btn.innerHTML = `<span>${i}</span><small>${genderLabel ? genderLabel : (isVip ? "Lyuks" : "bo'sh")}</small>`;
 
       btn.onclick = () => {
-        // BAND JOY BOSILGANDA: qayta bron qilinmaydi va bekor qilinmaydi, faqat Erkak/Ayol ekanligini aytadi!
         if (genderLabel) {
-          speak(`${i}-o'rindiq band. Bu joyni ${genderLabel} kishi band qilgan. Boshqa odam qayta bron qila olmaydi.`);
+          if (genderLabel === "Erkak") {
+            speakCurrent(msg.seatBookedMale(i));
+          } else {
+            speakCurrent(msg.seatBookedFemale(i));
+          }
           return;
         }
 
         if (isSelected) {
           selectedSeats = selectedSeats.filter(s => s !== i);
-          speak(`${i}-o'rindiq bekor tanlandi`);
+          speakCurrent(msg.seatDeselected(i));
         } else {
           if (selectedSeats.length >= 5) {
-            speak("Bir martada ko'pi bilan 5 ta o'rindiq tanlash mumkin");
             alert("Bir martada ko'pi bilan 5 ta o'rindiq tanlash mumkin!");
             return;
           }
           selectedSeats.push(i);
           selectedSeats.sort((a, b) => a - b);
-          speak(`${i}-o'rindiq ${isVip ? "lyuks " : ""}tanlandi`);
+          speakCurrent(msg.seatSelected(i, isVip));
         }
 
         renderSeats();
@@ -954,7 +1138,6 @@
     selectedGender = g;
     document.getElementById("btnMale").className = "gender-btn" + (g === "Erkak" ? " active-male" : "");
     document.getElementById("btnFemale").className = "gender-btn" + (g === "Ayol" ? " active-female" : "");
-    speak(`Yo'lovchi ${g} etib tanlandi`);
   }
 
   function calculateTotals() {
@@ -1036,24 +1219,21 @@
     const type = raw.startsWith("9860") ? "HUMO" : (raw.startsWith("8600") ? "UZCARD" : "VISA/MC");
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbus_v4_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbus_v5_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNumber").value = "";
     document.getElementById("newCardExpiry").value = "";
     toggleAddCard();
     renderCards();
-    speak("Yangi plastik karta saqlandi");
   }
 
   function startPayment() {
     if (selectedSeats.length === 0) {
-      speak("Avval avtobusdan kamida bitta bo'sh o'rindiq tanlang");
       alert("Avval avtobusdan kamida 1 ta o'rindiq tanlang!");
       return;
     }
     const phone = document.getElementById("passengerPhone").value.trim();
     if (!phone) {
-      speak("Telefon raqamingizni kiriting");
       alert("Telefon raqamingizni kiriting!");
       return;
     }
@@ -1063,13 +1243,11 @@
       `<b>${myCards[activeCardIndex].num}</b> kartasidan <b>${totalCost.toLocaleString()} so'm</b> yechish uchun SMS-kodni kiriting (Demo kod: <b>1111</b>).`;
     document.getElementById("smsCodeInput").value = "";
     document.getElementById("smsModal").style.display = "flex";
-    speak(`Jami ${totalCost.toLocaleString()} so'm to'lov uchun SMS kodni kiriting`);
   }
 
   function confirmPayment() {
     const code = document.getElementById("smsCodeInput").value.trim();
     if (code !== "1111") {
-      speak("Noto'g'ri SMS kod kiritildi");
       alert("Noto'g'ri SMS kod! 1111 kiriting.");
       return;
     }
@@ -1103,34 +1281,96 @@
     });
 
     saveDB();
-    localStorage.setItem("uzbus_v4_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbus_v5_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCounter();
     searchRoute(false);
     openTicketsModal();
-    speak(`To'lov tasdiqlandi. ${selectedGender} yo'lovchi uchun joylar band qilindi`);
+    speakCurrent(getMsg().paymentDone(selectedGender));
+  }
+
+  // Chipta ma'lumotidan deterministik matritsa (21x21) chizish
+  function drawQrMatrix(canvas, payload) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = 21;
+    const cell = Math.floor(canvas.width / size);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    let hash = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+      hash ^= payload.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    function isFinder(r, c) {
+      return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+    }
+
+    function drawFinder(r0, c0) {
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          ctx.fillStyle = (border || center) ? "#0f172a" : "#ffffff";
+          ctx.fillRect((c0 + c) * cell, (r0 + r) * cell, cell, cell);
+        }
+      }
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (isFinder(r, c)) continue;
+        const mix = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+        if (mix % 2 === 0) {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(c * cell, r * cell, cell, cell);
+        }
+      }
+    }
   }
 
   function openTicketsModal() {
     const container = document.getElementById("ticketsListContainer");
     if (myTickets.length === 0) {
-      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">Hozircha chiptalar yo'q.</p>`;
+      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">Hozircha chiptalar yo'q.</p>`;
     } else {
-      container.innerHTML = myTickets.map(t => `
-        <div class="ticket-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      container.innerHTML = myTickets.map((t, i) => `
+        <div class="luxury-ticket">
+          <div class="ticket-content">
             <div>
-              <div style="font-size:11px; color:#38bdf8; font-weight:700;">CHIPTA #${t.id} · ${t.tier}</div>
-              <div style="font-weight:700; font-size:14px; margin:4px 0;">${t.route}</div>
-              <div style="font-size:12px; color:var(--muted);">Sana: <b>${t.date}</b> · Ketish: <b>${t.depart}</b> ➔ Borish: <b>${t.arrive}</b></div>
-              <div style="font-size:12px; color:var(--muted);">Joy: <b style="color:#34d399;">${t.seat}-o'rindiq</b> · Yo'lovchi: <b>${t.gender}</b></div>
-              <div style="font-size:12px; color:var(--muted);">Yuk: <b>${t.luggageKg} kg</b> (ortiqcha: <b>${t.extraKg} kg</b>)</div>
-              <div style="font-size:13px; color:#34d399; font-weight:700; margin-top:6px;">To'langan: ${t.paid.toLocaleString()} so'm</div>
+              <div class="ticket-header-line">
+                <span class="ticket-badge">CHIPTA #${t.id}</span>
+                <span class="ticket-badge" style="color:#fbbf24; border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.15);">${t.tier}</span>
+              </div>
+              <div class="ticket-route-big">${t.route}</div>
+              <div class="ticket-details-grid">
+                <div>📅 Sana: <b>${t.date}</b></div>
+                <div>🕒 Vaqt: <b>${t.depart} ➔ ${t.arrive}</b></div>
+                <div>💺 Joy: <b style="color:#7dd3fc;">${t.seat}-o'rindiq</b></div>
+                <div>👤 Yo'lovchi: <b style="color:${t.gender === 'Erkak' ? '#93c5fd' : '#f9a8d4'};">${t.gender}</b></div>
+                <div>🎒 Yuk: <b>${t.luggageKg} kg</b> (+${t.extraKg} kg)</div>
+                <div>📱 Tel: <b>${t.phone}</b></div>
+              </div>
+              <div class="ticket-price-big">To'langan: ${t.paid.toLocaleString()} so'm</div>
             </div>
-            <div class="qr-mock"></div>
+            <div class="qr-box-large">
+              <canvas id="qrCanvas_${i}" width="126" height="126"></canvas>
+              <div class="qr-caption">SCAN QR · ${t.id}</div>
+            </div>
           </div>
         </div>
       `).join("");
+
+      myTickets.forEach((t, i) => {
+        const canvas = document.getElementById(`qrCanvas_${i}`);
+        drawQrMatrix(canvas, `${t.id}|${t.route}|${t.date}|S${t.seat}|${t.gender}|${t.paid}`);
+      });
     }
     document.getElementById("ticketsModal").style.display = "flex";
   }
@@ -1140,7 +1380,7 @@
   }
 
   function saveDB() {
-    localStorage.setItem("uzbus_v4_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbus_v5_bookings", JSON.stringify(bookingsDB));
   }
 
   function updateTicketCounter() {
