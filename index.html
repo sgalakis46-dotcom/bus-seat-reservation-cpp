@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UzBus Ticket — Viloyat va Tumanlar bo'yicha Avtobus Bron Tizimi</title>
+  <title>UzBus Ticket — Ovozli Avtobus Bron Tizimi</title>
   <style>
     :root {
       --bg: #070b14;
@@ -43,9 +43,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     .logo { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
     .logo span { color: #38bdf8; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .nav-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -58,10 +61,19 @@
       transition: 0.2s;
     }
     .nav-btn:hover { border-color: var(--primary-light); color: #60a5fa; }
+    .nav-btn.voice-on {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+    .nav-btn.voice-off {
+      border-color: #64748b;
+      color: #94a3b8;
+    }
 
     .main-wrap { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
 
-    /* Qidiruv paneli: Viloyat + Tuman/Shahar + Sana */
+    /* Qidiruv paneli */
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -114,7 +126,7 @@
       margin-bottom: 6px;
       font-weight: 600;
     }
-    select, input[type="date"], input[type="number"], input[type="tel"] {
+    select, input[type="date"], input[type="number"], input[type="tel"], input[type="text"] {
       width: 100%;
       padding: 12px 14px;
       background: #090e1a;
@@ -188,6 +200,21 @@
     .price-tag strong { font-size: 17px; color: #34d399; }
     .price-tag.vip-tag strong { color: #fbbf24; }
 
+    /* Ovozli xabarnoma qatori */
+    .voice-status-bar {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 14px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     /* Asosiy ishchi maydon */
     .workspace {
       display: grid;
@@ -203,7 +230,6 @@
       padding: 24px;
     }
 
-    /* Izohlar */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -217,7 +243,6 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .box-sample { width: 15px; height: 15px; border-radius: 5px; }
 
-    /* Avtobus saloni (4 ta Lyuks + 36 ta Standart = 40 o'rin) */
     .bus-body {
       background: #090d16;
       border: 2px solid #1e293b;
@@ -282,13 +307,17 @@
     }
     .seat.booked {
       background: #1e293b !important;
-      border-color: #334155 !important;
-      color: #cbd5e1 !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+      cursor: pointer;
     }
-    .seat.booked:hover { border-color: var(--danger) !important; color: #fca5a5 !important; }
+    .seat.booked:hover {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
     .seat small { font-size: 10px; font-weight: 600; margin-top: 1px; }
 
-    /* O'ng panel: Jins tanlash, Yuk hisobi, To'lov */
+    /* O'ng panel */
     .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
     .selected-chips {
       display: flex;
@@ -312,7 +341,6 @@
       color: #fcd34d;
     }
 
-    /* Erkak / Ayol tanlash tugmalari */
     .gender-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -341,7 +369,6 @@
       color: #f9a8d4;
     }
 
-    /* Yuk hisob-kitobi kartasi */
     .luggage-box {
       background: #0b101d;
       border: 1px solid var(--border);
@@ -355,12 +382,8 @@
       margin-top: 6px;
       line-height: 1.4;
     }
-    .extra-charge-text {
-      color: #fbbf24;
-      font-weight: 700;
-    }
+    .extra-charge-text { color: #fbbf24; font-weight: 700; }
 
-    /* Kartalar */
     .cards-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .pay-card {
       background: linear-gradient(135deg, #1e293b, #0f172a);
@@ -466,7 +489,10 @@
 <nav class="navbar">
   <div class="nav-inner">
     <div class="logo">🚌 UzBus<span>Ticket</span></div>
-    <button class="nav-btn" onclick="openTicketsModal()">🎫 Mening chiptalarim (<span id="myTicketsCount">0</span>)</button>
+    <div class="nav-actions">
+      <button type="button" class="nav-btn voice-on" id="voiceToggleBtn" onclick="toggleVoice()">🔊 AI Ovoz: Yoniq</button>
+      <button type="button" class="nav-btn" onclick="openTicketsModal()">🎫 Mening chiptalarim (<span id="myTicketsCount">0</span>)</button>
+    </div>
   </div>
 </nav>
 
@@ -475,7 +501,6 @@
   <!-- 1. VILOYAT + SHAHAR/TUMAN + SANA QIDIRUV MENYUSI -->
   <div class="search-box">
     <div class="location-row">
-      <!-- Qayerdan -->
       <div class="loc-card">
         <div class="loc-card-title">📍 Qayerdan (Jo'nash)</div>
         <div class="field">
@@ -488,9 +513,8 @@
         </div>
       </div>
 
-      <button class="swap-btn" title="Yo'nalishni almashtirish" onclick="swapLocations()">⇄</button>
+      <button type="button" class="swap-btn" title="Yo'nalishni almashtirish" onclick="swapLocations()">⇄</button>
 
-      <!-- Qayerga -->
       <div class="loc-card">
         <div class="loc-card-title">🏁 Qayerga (Borish)</div>
         <div class="field">
@@ -509,11 +533,11 @@
         <label>Safar sanasi</label>
         <input type="date" id="dateInput" onchange="searchRoute()">
       </div>
-      <button class="search-btn" onclick="searchRoute()">🔍 Reys va vaqtni ko'rish</button>
+      <button type="button" class="search-btn" onclick="searchRoute()">🔍 Reys va vaqtni ko'rish</button>
     </div>
   </div>
 
-  <!-- 2. REYS, KETISH/BORISH VAQTI VA NARXLAR BANNERI -->
+  <!-- 2. REYS VA VAQT BANNERI -->
   <div class="route-banner">
     <div class="route-info">
       <h2 id="bannerTitle">Toshkent shahri (Yunusobod tumani) ➔ Samarqand viloyati (Samarqand shahri)</h2>
@@ -537,16 +561,22 @@
     </div>
   </div>
 
+  <!-- AI OVOZLI XABARNOMA SATRI -->
+  <div class="voice-status-bar">
+    <span id="voiceLiveText">🤖 AI Ovozli Yordamchi: O'rindiqni bosing — bo'sh bo'lsa tanlanadi, band bo'lsa kim (Erkak yoki Ayol) band qilganini aytadi.</span>
+    <button type="button" class="nav-btn" style="padding:5px 10px; font-size:12px;" onclick="speak(document.getElementById('voiceLiveText').textContent)">▶ Qayta o'qish</button>
+  </div>
+
   <!-- 3. ASOSIY ISHCHI MAYDON -->
   <div class="workspace">
 
-    <!-- Chap: 40 o'rinli avtobus (1-4 Lyuks, 5-40 Standart) -->
+    <!-- Chap: 40 o'rinli avtobus -->
     <div class="card">
       <div class="legend">
         <div class="legend-item"><div class="box-sample" style="background:rgba(245,158,11,0.2); border:1.5px solid #f59e0b;"></div>Lyuks (1–4)</div>
         <div class="legend-item"><div class="box-sample" style="background:rgba(16,185,129,0.2); border:1.5px solid #10b981;"></div>Standart (5–40)</div>
         <div class="legend-item"><div class="box-sample" style="background:#2563eb;"></div>Tanlangan</div>
-        <div class="legend-item"><div class="box-sample" style="background:#1e293b; border:1px solid #334155;"></div>Band (Erkak / Ayol)</div>
+        <div class="legend-item"><div class="box-sample" style="background:#1e293b; border:1px solid #475569;"></div>Band (qulflangan)</div>
       </div>
 
       <div class="bus-body">
@@ -569,18 +599,17 @@
       </div>
     </div>
 
-    <!-- O'ng: Jins (Erkak/Ayol), Yuk hisob-kitobi, Karta va To'lov -->
+    <!-- O'ng: Buyurtma va To'lov -->
     <div class="card">
       <div class="section-title">🧾 Buyurtma va To'lov tafsilotlari</div>
 
       <div class="field" style="margin-bottom:8px;">
-        <label>Tanlangan o'rindiqlar</label>
+        <label>Tanlangan bo'sh o'rindiqlar</label>
         <div class="selected-chips" id="selectedChips">
-          <span style="color:var(--muted); font-size:13px;">Avtobusdan joy tanlang...</span>
+          <span style="color:var(--muted); font-size:13px;">Avtobus sxemasidan bo'sh joy tanlang...</span>
         </div>
       </div>
 
-      <!-- Erkak yoki Ayol menyusi -->
       <div class="field">
         <label>Yo'lovchi (Erkak yoki Ayol)</label>
         <div class="gender-group">
@@ -594,7 +623,6 @@
         <input type="tel" id="passengerPhone" placeholder="+998 90 123 45 67">
       </div>
 
-      <!-- Yuk vazni va 10 kg limit hisobi -->
       <div class="luggage-box">
         <div class="field" style="margin-bottom:0;">
           <label>Qo'shimcha yuk vazni (kg) — Bepul limit: 10 kg</label>
@@ -605,7 +633,6 @@
         </div>
       </div>
 
-      <!-- Plastik kartalar -->
       <div class="field">
         <label>To'lov kartasi (Uzcard / Humo / Visa)</label>
         <div class="cards-list" id="cardsList"></div>
@@ -621,160 +648,112 @@
         </div>
       </div>
 
-      <!-- Umumiy hisob-kitob -->
       <div class="summary-box">
         <div class="sum-line"><span>Chiptalar narxi (<span id="sumSeatCount">0</span> ta):</span><b id="sumSeatsCost">0 so'm</b></div>
         <div class="sum-line"><span>Ortiqcha yuk to'lovi (<span id="sumExtraKg">0</span> kg):</span><b id="sumLuggageCost" class="extra-charge-text">0 so'm</b></div>
         <div class="sum-total"><span>Jami to'lov:</span><span id="sumTotal">0 so'm</span></div>
       </div>
 
-      <button type="button" class="pay-btn" onclick="startPayment()">💳 Onlayn to'lash va Chipta olish</button>
+      <button type="button" class="pay-btn" onclick="startPayment()">💳 Onlayn to'lash va Joyni band qilish</button>
     </div>
 
   </div>
 </div>
 
-<!-- SMS Tasdiqlash Modali -->
+<!-- SMS Modal -->
 <div class="modal-backdrop" id="smsModal">
   <div class="modal">
     <h3 style="margin-bottom:8px;">📲 To'lovni tasdiqlash</h3>
     <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="smsDesc"></p>
-    <input type="text" id="smsCodeInput" maxlength="4" placeholder="Kod: 1111" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:16px; width:100%; padding:12px; background:#090e1a; border:1px solid var(--border); border-radius:12px; color:#fff;">
+    <input type="text" id="smsCodeInput" maxlength="4" placeholder="Kod: 1111" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:16px;">
     <div style="display:flex; gap:10px;">
-      <button class="nav-btn" style="flex:1;" onclick="closeModal('smsModal')">Bekor qilish</button>
-      <button class="pay-btn" style="flex:2; padding:12px;" onclick="confirmPayment()">Tasdiqlash</button>
+      <button type="button" class="nav-btn" style="flex:1;" onclick="closeModal('smsModal')">Bekor qilish</button>
+      <button type="button" class="pay-btn" style="flex:2; padding:12px;" onclick="confirmPayment()">Tasdiqlash</button>
     </div>
   </div>
 </div>
 
-<!-- Mening chiptalarim Modali -->
+<!-- Mening chiptalarim Modal -->
 <div class="modal-backdrop" id="ticketsModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
       <h3>🎫 Xarid qilingan chiptalar</h3>
-      <button class="nav-btn" onclick="closeModal('ticketsModal')">✕</button>
+      <button type="button" class="nav-btn" onclick="closeModal('ticketsModal')">✕</button>
     </div>
     <div id="ticketsListContainer"></div>
   </div>
 </div>
 
 <script>
-  // O'zbekistonning barcha 14 ta hududi va shahar/tumanlari
   const HUDUDLAR_TUMANLAR = {
-    "Toshkent shahri": [
-      "Yunusobod tumani", "Chilonzor tumani", "Mirzo Ulug'bek tumani", "Yakkasaroy tumani",
-      "Mirobod tumani", "Sergeli tumani", "Yashnobod tumani", "Olmazor tumani",
-      "Uchtepa tumani", "Shayxontohur tumani", "Bektemir tumani", "Yangihayot tumani"
-    ],
-    "Toshkent viloyati": [
-      "Nurafshon shahri", "Angren shahri", "Bekobod shahri", "Chirchiq shahri",
-      "Olmaliq shahri", "Ohangaron shahri", "Yangiyo'l shahri", "Bo'ka tumani",
-      "Bo'stonliq tumani", "Zangiota tumani", "Qibray tumani", "Parkent tumani",
-      "Piskent tumani", "Oqqo'rg'on tumani", "Quyichirchiq tumani", "O'rtachirchiq tumani",
-      "Chinoz tumani", "Yuqorichirchiq tumani", "Yangiyo'l tumani"
-    ],
-    "Samarqand viloyati": [
-      "Samarqand shahri", "Kattaqo'rg'on shahri", "Bulung'ur tumani", "Ishtixon tumani",
-      "Jomboy tumani", "Kattaqo'rg'on tumani", "Narpay tumani", "Nurobod tumani",
-      "Oqdaryo tumani", "Payariq tumani", "Pastdarg'om tumani", "Paxtachi tumani",
-      "Samarqand tumani", "Toyloq tumani", "Urgut tumani", "Qo'shrabot tumani"
-    ],
-    "Buxoro viloyati": [
-      "Buxoro shahri", "Kogon shahri", "Olot tumani", "Buxoro tumani",
-      "Vobkent tumani", "G'ijduvon tumani", "Jondor tumani", "Kogon tumani",
-      "Qorako'l tumani", "Qorovulbozor tumani", "Peshku tumani", "Romitan tumani", "Shofirkon tumani"
-    ],
-    "Andijon viloyati": [
-      "Andijon shahri", "Xonobod shahri", "Andijon tumani", "Asaka tumani",
-      "Baliqchi tumani", "Bo'ston tumani", "Buloqboshi tumani", "Izboskan tumani",
-      "Jalolquduq tumani", "Marhamat tumani", "Oltinko'l tumani", "Paxtaobod tumani",
-      "Ulug'nor tumani", "Xo'jaobod tumani", "Shahrixon tumani"
-    ],
-    "Farg'ona viloyati": [
-      "Farg'ona shahri", "Marg'ilon shahri", "Qo'qon shahri", "Quvasoy shahri",
-      "Beshariq tumani", "Bog'dod tumani", "Buvayda tumani", "Dang'ara tumani",
-      "Yozyovon tumani", "Quva tumani", "Oltiariq tumani", "Qo'shtepa tumani",
-      "Rishton tumani", "So'x tumani", "Toshloq tumani", "Uchko'prik tumani",
-      "Farg'ona tumani", "Furqat tumani"
-    ],
-    "Namangan viloyati": [
-      "Namangan shahri", "Chortoq tumani", "Chust tumani", "Kosonsoy tumani",
-      "Mingbuloq tumani", "Namangan tumani", "Norin tumani", "Pop tumani",
-      "To'raqo'rg'on tumani", "Uychi tumani", "Uchqo'rg'on tumani", "Yangiqo'rg'on tumani", "Davlatobod tumani"
-    ],
-    "Qashqadaryo viloyati": [
-      "Qarshi shahri", "Shahrisabz shahri", "G'uzor tumani", "Dehqonobod tumani",
-      "Kasbi tumani", "Kitob tumani", "Koson tumani", "Mirishkor tumani",
-      "Muborak tumani", "Nishon tumani", "Chiroqchi tumani", "Shahrisabz tumani",
-      "Yakkabog' tumani", "Ko'kdala tumani"
-    ],
-    "Surxondaryo viloyati": [
-      "Termiz shahri", "Angor tumani", "Boysun tumani", "Denov tumani",
-      "Jarqo'rg'on tumani", "Qiziriq tumani", "Qumqo'rg'on tumani", "Muzrabot tumani",
-      "Oltinsoy tumani", "Sariosiyo tumani", "Termiz tumani", "Uzun tumani", "Sherobod tumani", "Sho'rchi tumani"
-    ],
-    "Jizzax viloyati": [
-      "Jizzax shahri", "Arnasoy tumani", "Baxmal tumani", "Do'stlik tumani",
-      "Zarbdor tumani", "Zafarobod tumani", "Zomin tumani", "Mirzacho'l tumani",
-      "Paxtakor tumani", "Forish tumani", "Yangiobod tumani", "G'allaorol tumani"
-    ],
-    "Sirdaryo viloyati": [
-      "Guliston shahri", "Shirin shahri", "Yangiyer shahri", "Oqoltin tumani",
-      "Boyovut tumani", "Guliston tumani", "Mirzaobod tumani", "Sayxunobod tumani",
-      "Sardoba tumani", "Sirdaryo tumani", "Xovos tumani"
-    ],
-    "Navoiy viloyati": [
-      "Navoiy shahri", "Zarafshon shahri", "G'ozg'on shahri", "Karmana tumani",
-      "Konimex tumani", "Navbahor tumani", "Nurota tumani", "Tomdi tumani",
-      "Uchquduq tumani", "Qiziltepa tumani"
-    ],
-    "Xorazm viloyati": [
-      "Urganch shahri", "Xiva shahri", "Bog'ot tumani", "Gurlan tumani",
-      "Qo'shko'pir tumani", "Urganch tumani", "Xazarasp tumani", "Xonqa tumani",
-      "Xiva tumani", "Shovot tumani", "Yangiariq tumani", "Yangibozor tumani", "Tuproqqal'a tumani"
-    ],
-    "Qoraqalpog'iston Respublikasi": [
-      "Nukus shahri", "Amudaryo tumani", "Beruniy tumani", "Bo'zatov tumani",
-      "Kegeyli tumani", "Mo'ynoq tumani", "Nukus tumani", "Qonliko'l tumani",
-      "Qo'ng'irot tumani", "Qorao'zak tumani", "Taxiatosh tumani", "Taxtako'pir tumani",
-      "To'rtko'l tumani", "Xo'jayli tumani", "Chimboy tumani", "Ellikqal'a tumani"
-    ]
+    "Toshkent shahri": ["Yunusobod tumani", "Chilonzor tumani", "Mirzo Ulug'bek tumani", "Yakkasaroy tumani", "Mirobod tumani", "Sergeli tumani", "Yashnobod tumani", "Olmazor tumani", "Uchtepa tumani", "Shayxontohur tumani", "Bektemir tumani", "Yangihayot tumani"],
+    "Toshkent viloyati": ["Nurafshon shahri", "Angren shahri", "Bekobod shahri", "Chirchiq shahri", "Olmaliq shahri", "Ohangaron shahri", "Yangiyo'l shahri", "Bo'ka tumani", "Bo'stonliq tumani", "Zangiota tumani", "Qibray tumani", "Parkent tumani", "Piskent tumani", "Oqqo'rg'on tumani", "Quyichirchiq tumani", "O'rtachirchiq tumani", "Chinoz tumani", "Yuqorichirchiq tumani", "Yangiyo'l tumani"],
+    "Samarqand viloyati": ["Samarqand shahri", "Kattaqo'rg'on shahri", "Bulung'ur tumani", "Ishtixon tumani", "Jomboy tumani", "Kattaqo'rg'on tumani", "Narpay tumani", "Nurobod tumani", "Oqdaryo tumani", "Payariq tumani", "Pastdarg'om tumani", "Paxtachi tumani", "Samarqand tumani", "Toyloq tumani", "Urgut tumani", "Qo'shrabot tumani"],
+    "Buxoro viloyati": ["Buxoro shahri", "Kogon shahri", "Olot tumani", "Buxoro tumani", "Vobkent tumani", "G'ijduvon tumani", "Jondor tumani", "Kogon tumani", "Qorako'l tumani", "Qorovulbozor tumani", "Peshku tumani", "Romitan tumani", "Shofirkon tumani"],
+    "Andijon viloyati": ["Andijon shahri", "Xonobod shahri", "Andijon tumani", "Asaka tumani", "Baliqchi tumani", "Bo'ston tumani", "Buloqboshi tumani", "Izboskan tumani", "Jalolquduq tumani", "Marhamat tumani", "Oltinko'l tumani", "Paxtaobod tumani", "Ulug'nor tumani", "Xo'jaobod tumani", "Shahrixon tumani"],
+    "Farg'ona viloyati": ["Farg'ona shahri", "Marg'ilon shahri", "Qo'qon shahri", "Quvasoy shahri", "Beshariq tumani", "Bog'dod tumani", "Buvayda tumani", "Dang'ara tumani", "Yozyovon tumani", "Quva tumani", "Oltiariq tumani", "Qo'shtepa tumani", "Rishton tumani", "So'x tumani", "Toshloq tumani", "Uchko'prik tumani", "Farg'ona tumani", "Furqat tumani"],
+    "Namangan viloyati": ["Namangan shahri", "Chortoq tumani", "Chust tumani", "Kosonsoy tumani", "Mingbuloq tumani", "Namangan tumani", "Norin tumani", "Pop tumani", "To'raqo'rg'on tumani", "Uychi tumani", "Uchqo'rg'on tumani", "Yangiqo'rg'on tumani", "Davlatobod tumani"],
+    "Qashqadaryo viloyati": ["Qarshi shahri", "Shahrisabz shahri", "G'uzor tumani", "Dehqonobod tumani", "Kasbi tumani", "Kitob tumani", "Koson tumani", "Mirishkor tumani", "Muborak tumani", "Nishon tumani", "Chiroqchi tumani", "Shahrisabz tumani", "Yakkabog' tumani", "Ko'kdala tumani"],
+    "Surxondaryo viloyati": ["Termiz shahri", "Angor tumani", "Boysun tumani", "Denov tumani", "Jarqo'rg'on tumani", "Qiziriq tumani", "Qumqo'rg'on tumani", "Muzrabot tumani", "Oltinsoy tumani", "Sariosiyo tumani", "Termiz tumani", "Uzun tumani", "Sherobod tumani", "Sho'rchi tumani"],
+    "Jizzax viloyati": ["Jizzax shahri", "Arnasoy tumani", "Baxmal tumani", "Do'stlik tumani", "Zarbdor tumani", "Zafarobod tumani", "Zomin tumani", "Mirzacho'l tumani", "Paxtakor tumani", "Forish tumani", "Yangiobod tumani", "G'allaorol tumani"],
+    "Sirdaryo viloyati": ["Guliston shahri", "Shirin shahri", "Yangiyer shahri", "Oqoltin tumani", "Boyovut tumani", "Guliston tumani", "Mirzaobod tumani", "Sayxunobod tumani", "Sardoba tumani", "Sirdaryo tumani", "Xovos tumani"],
+    "Navoiy viloyati": ["Navoiy shahri", "Zarafshon shahri", "G'ozg'on shahri", "Karmana tumani", "Konimex tumani", "Navbahor tumani", "Nurota tumani", "Tomdi tumani", "Uchquduq tumani", "Qiziltepa tumani"],
+    "Xorazm viloyati": ["Urganch shahri", "Xiva shahri", "Bog'ot tumani", "Gurlan tumani", "Qo'shko'pir tumani", "Urganch tumani", "Xazarasp tumani", "Xonqa tumani", "Xiva tumani", "Shovot tumani", "Yangiariq tumani", "Yangibozor tumani", "Tuproqqal'a tumani"],
+    "Qoraqalpog'iston Respublikasi": ["Nukus shahri", "Amudaryo tumani", "Beruniy tumani", "Bo'zatov tumani", "Kegeyli tumani", "Mo'ynoq tumani", "Nukus tumani", "Qonliko'l tumani", "Qo'ng'irot tumani", "Qorao'zak tumani", "Taxiatosh tumani", "Taxtako'pir tumani", "To'rtko'l tumani", "Xo'jayli tumani", "Chimboy tumani", "Ellikqal'a tumani"]
   };
 
-  // Har bir hududning shartli masofa indeksi (km)
   const KOORD = {
-    "Toshkent shahri": 0,
-    "Toshkent viloyati": 35,
-    "Sirdaryo viloyati": 120,
-    "Jizzax viloyati": 200,
-    "Namangan viloyati": 290,
-    "Samarqand viloyati": 310,
-    "Farg'ona viloyati": 320,
-    "Andijon viloyati": 360,
-    "Qashqadaryo viloyati": 450,
-    "Navoiy viloyati": 460,
-    "Buxoro viloyati": 560,
-    "Surxondaryo viloyati": 680,
-    "Xorazm viloyati": 980,
-    "Qoraqalpog'iston Respublikasi": 1120
+    "Toshkent shahri": 0, "Toshkent viloyati": 35, "Sirdaryo viloyati": 120,
+    "Jizzax viloyati": 200, "Namangan viloyati": 290, "Samarqand viloyati": 310,
+    "Farg'ona viloyati": 320, "Andijon viloyati": 360, "Qashqadaryo viloyati": 450,
+    "Navoiy viloyati": 460, "Buxoro viloyati": 560, "Surxondaryo viloyati": 680,
+    "Xorazm viloyati": 980, "Qoraqalpog'iston Respublikasi": 1120
   };
 
   const TOTAL_SEATS = 40;
-  const VIP_COUNT = 4; // 1-4 o'rindiqlar Lyuks (haydovchiga yaqin)
+  const VIP_COUNT = 4;
   const LUGGAGE_LIMIT_KG = 10;
-  const EXTRA_KG_RATE = 0.10; // Har 1 kg uchun chipta narxining 10% i
+  const EXTRA_KG_RATE = 0.10;
 
+  let voiceEnabled = true;
   let selectedSeats = [];
   let selectedGender = "Erkak";
   let activeCardIndex = 0;
 
-  // Saqlangan ma'lumotlar (faqat "Erkak" yoki "Ayol" saqlanadi)
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v3_bookings")) || {};
-  let myCards = JSON.parse(localStorage.getItem("uzbus_v3_cards")) || [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v4_bookings")) || {};
+  let myCards = JSON.parse(localStorage.getItem("uzbus_v4_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
-  let myTickets = JSON.parse(localStorage.getItem("uzbus_v3_tickets")) || [];
+  let myTickets = JSON.parse(localStorage.getItem("uzbus_v4_tickets")) || [];
+
+  // AI Ovozli funksiya (Web Speech API)
+  function speak(text) {
+    document.getElementById("voiceLiveText").textContent = "🤖 " + text;
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const uzOrRuVoice = voices.find(v => v.lang.toLowerCase().includes("uz")) || voices.find(v => v.lang.toLowerCase().includes("ru"));
+    if (uzOrRuVoice) utter.voice = uzOrRuVoice;
+    utter.lang = uzOrRuVoice ? uzOrRuVoice.lang : "uz-UZ";
+    utter.rate = 1.0;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    const btn = document.getElementById("voiceToggleBtn");
+    if (voiceEnabled) {
+      btn.className = "nav-btn voice-on";
+      btn.textContent = "🔊 AI Ovoz: Yoniq";
+      speak("Ovozli yordamchi yoqildi");
+    } else {
+      btn.className = "nav-btn voice-off";
+      btn.textContent = "🔇 AI Ovoz: O'chiq";
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+  }
 
   function init() {
     const regions = Object.keys(HUDUDLAR_TUMANLAR);
@@ -798,7 +777,7 @@
 
     renderCards();
     updateTicketCounter();
-    searchRoute();
+    searchRoute(false);
   }
 
   function populateDistricts(regionId, districtId) {
@@ -827,7 +806,7 @@
     populateDistricts("toRegion", "toDistrict");
     tDist.value = tempDist;
 
-    searchRoute();
+    searchRoute(true);
   }
 
   function getRouteKey() {
@@ -849,28 +828,19 @@
     if (fD !== tD) dist += 15;
     if (dist === 0) dist = 35;
 
-    // O'rtacha tezlik ~60 km/soat
     const totalMinutes = Math.max(45, Math.round((dist / 60) * 60));
     const hours = Math.floor(totalMinutes / 60);
     const mins = totalMinutes % 60;
 
-    // Ketish vaqti (viloyat juftligiga qarab 07:00, 08:30, 10:00, 14:00)
     const departHours = [7, 8, 9, 11, 14];
-    const hIdx = (fR.length + tR.length) % departHours.length;
-    const depH = departHours[hIdx];
+    const depH = departHours[(fR.length + tR.length) % departHours.length];
     const depM = 0;
 
-    const depTotalMin = depH * 60 + depM;
-    const arrTotalMin = depTotalMin + totalMinutes;
+    const arrTotalMin = depH * 60 + depM + totalMinutes;
     const arrH = Math.floor(arrTotalMin / 60) % 24;
     const arrM = arrTotalMin % 60;
 
     const pad = n => String(n).padStart(2, "0");
-    const departTime = `${pad(depH)}:${pad(depM)}`;
-    const arriveTime = `${pad(arrH)}:${pad(arrM)}`;
-    const durationText = `${hours} soat ${mins} daq`;
-
-    // Standart va Lyuks (+35%) narxlar
     const stdPrice = Math.max(45000, Math.round((dist * 310) / 5000) * 5000);
     const vipPrice = Math.round(stdPrice * 1.35);
 
@@ -878,21 +848,22 @@
       fromFull: `${fR} (${fD})`,
       toFull: `${tR} (${tD})`,
       dist,
-      departTime,
-      arriveTime,
-      durationText,
+      departTime: `${pad(depH)}:${pad(depM)}`,
+      arriveTime: `${pad(arrH)}:${pad(arrM)}`,
+      durationText: `${hours} soat ${mins} daq`,
       stdPrice,
       vipPrice
     };
   }
 
-  function searchRoute() {
+  function searchRoute(shouldSpeak = true) {
     const fR = document.getElementById("fromRegion").value;
     const fD = document.getElementById("fromDistrict").value;
     const tR = document.getElementById("toRegion").value;
     const tD = document.getElementById("toDistrict").value;
 
     if (fR === tR && fD === tD) {
+      speak("Jo'nash va borish manzili bir xil bo'lishi mumkin emas");
       alert("Jo'nash va borish manzili bir xil bo'lishi mumkin emas!");
       return;
     }
@@ -901,13 +872,7 @@
     const key = getRouteKey();
 
     if (!bookingsDB[key]) {
-      // Namuna tariqasida band joylarda faqat "Erkak" yoki "Ayol" ko'rsatiladi
-      bookingsDB[key] = {
-        1: "Erkak",
-        6: "Ayol",
-        14: "Erkak",
-        22: "Ayol"
-      };
+      bookingsDB[key] = { 1: "Erkak", 6: "Ayol", 14: "Erkak", 22: "Ayol" };
       saveDB();
     }
 
@@ -925,6 +890,10 @@
 
     renderSeats();
     updateOrderSummary();
+
+    if (shouldSpeak) {
+      speak(`${fR} ${fD} dan ${tR} ${tD} ga reys. Ketish ${info.departTime}, borish ${info.arriveTime}.`);
+    }
   }
 
   function renderSeats() {
@@ -952,25 +921,26 @@
       btn.innerHTML = `<span>${i}</span><small>${genderLabel ? genderLabel : (isVip ? "Lyuks" : "bo'sh")}</small>`;
 
       btn.onclick = () => {
+        // BAND JOY BOSILGANDA: qayta bron qilinmaydi va bekor qilinmaydi, faqat Erkak/Ayol ekanligini aytadi!
         if (genderLabel) {
-          if (confirm(`${i}-o'rindiq (${genderLabel}) band qilingan. Bronni bekor qilasizmi?`)) {
-            delete bookingsDB[key][i];
-            saveDB();
-            searchRoute();
-          }
+          speak(`${i}-o'rindiq band. Bu joyni ${genderLabel} kishi band qilgan. Boshqa odam qayta bron qila olmaydi.`);
           return;
         }
 
         if (isSelected) {
           selectedSeats = selectedSeats.filter(s => s !== i);
+          speak(`${i}-o'rindiq bekor tanlandi`);
         } else {
           if (selectedSeats.length >= 5) {
+            speak("Bir martada ko'pi bilan 5 ta o'rindiq tanlash mumkin");
             alert("Bir martada ko'pi bilan 5 ta o'rindiq tanlash mumkin!");
             return;
           }
           selectedSeats.push(i);
           selectedSeats.sort((a, b) => a - b);
+          speak(`${i}-o'rindiq ${isVip ? "lyuks " : ""}tanlandi`);
         }
+
         renderSeats();
         updateOrderSummary();
       };
@@ -984,6 +954,7 @@
     selectedGender = g;
     document.getElementById("btnMale").className = "gender-btn" + (g === "Erkak" ? " active-male" : "");
     document.getElementById("btnFemale").className = "gender-btn" + (g === "Ayol" ? " active-female" : "");
+    speak(`Yo'lovchi ${g} etib tanlandi`);
   }
 
   function calculateTotals() {
@@ -996,8 +967,6 @@
 
     const kgVal = Math.max(0, parseFloat(document.getElementById("luggageKg").value) || 0);
     const extraKg = Math.max(0, kgVal - LUGGAGE_LIMIT_KG);
-
-    // Har 1 ortiqcha kg uchun tanlangan chiptalar narxining 10% i
     const luggageCost = Math.round(baseTicketsCost * EXTRA_KG_RATE * extraKg);
     const totalCost = baseTicketsCost + luggageCost;
 
@@ -1009,7 +978,7 @@
     const info = getRouteDetails();
 
     if (selectedSeats.length === 0) {
-      chips.innerHTML = `<span style="color:var(--muted); font-size:13px;">Avtobus sxemasidan joy tanlang...</span>`;
+      chips.innerHTML = `<span style="color:var(--muted); font-size:13px;">Avtobus sxemasidan bo'sh joy tanlang...</span>`;
     } else {
       chips.innerHTML = selectedSeats.map(s => {
         const isVip = s <= VIP_COUNT;
@@ -1034,7 +1003,6 @@
     }
   }
 
-  // Kartalar
   function renderCards() {
     const list = document.getElementById("cardsList");
     list.innerHTML = myCards.map((c, idx) => `
@@ -1068,22 +1036,24 @@
     const type = raw.startsWith("9860") ? "HUMO" : (raw.startsWith("8600") ? "UZCARD" : "VISA/MC");
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbus_v3_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbus_v4_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNumber").value = "";
     document.getElementById("newCardExpiry").value = "";
     toggleAddCard();
     renderCards();
+    speak("Yangi plastik karta saqlandi");
   }
 
-  // To'lov va chipta yaratish
   function startPayment() {
     if (selectedSeats.length === 0) {
+      speak("Avval avtobusdan kamida bitta bo'sh o'rindiq tanlang");
       alert("Avval avtobusdan kamida 1 ta o'rindiq tanlang!");
       return;
     }
     const phone = document.getElementById("passengerPhone").value.trim();
     if (!phone) {
+      speak("Telefon raqamingizni kiriting");
       alert("Telefon raqamingizni kiriting!");
       return;
     }
@@ -1093,11 +1063,13 @@
       `<b>${myCards[activeCardIndex].num}</b> kartasidan <b>${totalCost.toLocaleString()} so'm</b> yechish uchun SMS-kodni kiriting (Demo kod: <b>1111</b>).`;
     document.getElementById("smsCodeInput").value = "";
     document.getElementById("smsModal").style.display = "flex";
+    speak(`Jami ${totalCost.toLocaleString()} so'm to'lov uchun SMS kodni kiriting`);
   }
 
   function confirmPayment() {
     const code = document.getElementById("smsCodeInput").value.trim();
     if (code !== "1111") {
+      speak("Noto'g'ri SMS kod kiritildi");
       alert("Noto'g'ri SMS kod! 1111 kiriting.");
       return;
     }
@@ -1106,10 +1078,9 @@
     const phone = document.getElementById("passengerPhone").value.trim();
     const date = document.getElementById("dateInput").value;
     const info = getRouteDetails();
-    const { kgVal, extraKg, luggageCost, totalCost } = calculateTotals();
+    const { kgVal, extraKg, luggageCost } = calculateTotals();
 
     selectedSeats.forEach((seatNum, idx) => {
-      // Jadvalda faqat "Erkak" yoki "Ayol" saqlanadi
       bookingsDB[key][seatNum] = selectedGender;
 
       const seatPrice = (seatNum <= VIP_COUNT) ? info.vipPrice : info.stdPrice;
@@ -1132,11 +1103,12 @@
     });
 
     saveDB();
-    localStorage.setItem("uzbus_v3_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbus_v4_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCounter();
-    searchRoute();
+    searchRoute(false);
     openTicketsModal();
+    speak(`To'lov tasdiqlandi. ${selectedGender} yo'lovchi uchun joylar band qilindi`);
   }
 
   function openTicketsModal() {
@@ -1168,7 +1140,7 @@
   }
 
   function saveDB() {
-    localStorage.setItem("uzbus_v3_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbus_v4_bookings", JSON.stringify(bookingsDB));
   }
 
   function updateTicketCounter() {
