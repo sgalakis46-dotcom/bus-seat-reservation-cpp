@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UzBus — Avtobus chiptalarini onlayn bron qilish tizimi</title>
+  <meta name="description" content="Toshkent - Samarqand, Buxoro va Andijon yo'nalishlarida avtobus joylarini onlayn ko'rish, bron qilish va bekor qilish tizimi.">
+  <meta name="keywords" content="avtobus chipta, onlayn bron qilish, Toshkent Samarqand avtobus, Toshkent Buxoro, UzBus">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #243049;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 940px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+    @media (max-width: 780px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+
+    /* Reyslar */
+    .routes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .route-card {
+      background: #0f1523;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .route-card:hover { border-color: #475569; transform: translateY(-1px); }
+    .route-card.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(37,99,235,0.05));
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .route-title { font-weight: 600; font-size: 15px; }
+    .route-price { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .seat-pill {
+      background: #1e293b;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    /* Avtobus saloni */
+    .bus-shell {
+      background: #0b101b;
+      border: 2px solid #1e293b;
+      border-radius: 32px 32px 18px 18px;
+      padding: 22px;
+    }
+    .cockpit {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed #28354d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 28px 1fr 1fr;
+      gap: 12px;
+    }
+    .seat {
+      height: 62px;
+      border-radius: 14px;
+      border: 1.5px solid var(--green);
+      background: var(--green-bg);
+      color: #34d399;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.2s ease;
+      padding: 4px;
+    }
+    .seat:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+    .seat.booked {
+      border-color: #475569;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .seat.booked:hover { border-color: var(--red); color: #fca5a5; box-shadow: 0 0 15px rgba(239, 68, 68, 0.25); }
+    .seat.selected {
+      border-color: #60a5fa;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .seat-num { font-weight: 700; font-size: 14px; }
+    .seat-name { font-size: 11px; margin-top: 3px; max-width: 75px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* O'ng panel */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b101b;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 8px 20px var(--primary-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      margin-bottom: 10px;
+    }
+    .btn-secondary:hover { background: var(--green); color: #0b0f19; }
+    .btn-danger {
+      background: var(--red-bg);
+      color: #f87171;
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    .btn-danger:hover { background: var(--red); color: white; }
+
+    .ticket-box {
+      background: linear-gradient(135deg, #172033, #0f1624);
+      border: 1px dashed #3b82f6;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .ticket-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+    .ticket-row span:first-child { color: var(--muted); }
+    .toast {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .footer-note {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .footer-note a { color: #60a5fa; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Chap panel -->
+  <div class="panel">
+    <div class="header">
+      <h1>🚌 UzBus Bron Tizimi</h1>
+      <span class="badge">● Onlayn</span>
+    </div>
+
+    <div class="routes" id="routesList"></div>
+
+    <div class="bus-shell">
+      <div class="cockpit">
+        <span>🛞 Haydovchi</span>
+        <span>🚪 Old eshik</span>
+      </div>
+      <div class="grid" id="seatsGrid"></div>
+    </div>
+  </div>
+
+  <!-- O'ng panel -->
+  <div class="panel">
+    <div class="header">
+      <h1>🎫 Chipta rasmiylashtirish</h1>
+    </div>
+
+    <div class="ticket-box">
+      <div class="ticket-row"><span>Yo'nalish:</span><strong id="infoRoute">-</strong></div>
+      <div class="ticket-row"><span>Tanlangan joy:</span><strong id="infoSeat" style="color:#38bdf8;">Tanlanmagan</strong></div>
+      <div class="ticket-row" style="margin-bottom:0;"><span>Chipta narxi:</span><strong id="infoPrice" style="color:#34d399;">0 so'm</strong></div>
+    </div>
+
+    <div id="bookSection">
+      <div class="form-group">
+        <label>Yo'lovchi ism-familiyasi</label>
+        <input type="text" id="passengerInput" placeholder="Masalan: Amirbek Nasrilloyev" onkeydown="if(event.key==='Enter') bronQilish()">
+      </div>
+      <button class="btn btn-primary" onclick="bronQilish()">Joyni bron qilish</button>
+    </div>
+
+    <div id="cancelSection" style="display:none;">
+      <div class="form-group">
+        <label>Ushbu joy band qilingan yo'lovchi:</label>
+        <input type="text" id="bookedNameDisplay" disabled>
+      </div>
+      <button class="btn btn-secondary" onclick="chiptaYuklash()">📥 Chiptani yuklab olish (.txt)</button>
+      <button class="btn btn-danger" onclick="bekorQilish()">Bronni bekor qilish</button>
+    </div>
+
+    <div class="toast" id="toastMsg"></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  C++ 2D Vektor algoritmi asosida qurilgan loyiha · <a href="https://github.com/sgalakis46-dotcom/bus-seat-reservation-cpp" target="_blank">GitHub manba kodi</a>
+</div>
+
+<script>
+  const reyslar = [
+    { nom: "Toshkent - Samarqand", narx: 85000 },
+    { nom: "Toshkent - Buxoro", narx: 140000 },
+    { nom: "Toshkent - Andijon", narx: 110000 }
+  ];
+
+  // Brauzer xotirasidan (localStorage) oldingi bronlarni yuklash
+  const STORAGE_KEY = "uzbus_jadval_v1";
+  let jadval = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+    ["", "", "Ali", "", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", "", "", "", ""]
+  ];
+
+  let activeRoute = 0;
+  let selectedSeat = null;
+
+  function saqlash() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(jadval));
+  }
+
+  function showToast(text, isError = false) {
+    const t = document.getElementById('toastMsg');
+    t.style.display = 'block';
+    t.style.background = isError ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)';
+    t.style.color = isError ? '#f87171' : '#34d399';
+    t.textContent = text;
+  }
+
+  function chizish() {
+    const rList = document.getElementById('routesList');
+    rList.innerHTML = '';
+
+    reyslar.forEach((r, idx) => {
+      const band = jadval[idx].filter(x => x !== '').length;
+      const div = document.createElement('div');
+      div.className = 'route-card' + (idx === activeRoute ? ' active' : '');
+      div.innerHTML = `
+        <div>
+          <div class="route-title">${idx + 1}. ${r.nom}</div>
+          <div class="route-price">${r.narx.toLocaleString()} so'm</div>
+        </div>
+        <div class="seat-pill">${band} / 10 band</div>
+      `;
+      div.onclick = () => {
+        activeRoute = idx;
+        selectedSeat = null;
+        document.getElementById('toastMsg').style.display = 'none';
+        chizish();
+      };
+      rList.appendChild(div);
+    });
+
+    const grid = document.getElementById('seatsGrid');
+    grid.innerHTML = '';
+    for (let j = 0; j < 10; j++) {
+      if (j % 4 === 2) grid.appendChild(document.createElement('div'));
+      const ism = jadval[activeRoute][j];
+      const btn = document.createElement('div');
+      btn.className = 'seat' + (ism ? ' booked' : '') + (selectedSeat === j ? ' selected' : '');
+      btn.innerHTML = `<div class="seat-num">Joy ${j + 1}</div><div class="seat-name">${ism || "Bo'sh"}</div>`;
+      btn.onclick = () => {
+        selectedSeat = j;
+        document.getElementById('toastMsg').style.display = 'none';
+        chizish();
+      };
+      grid.appendChild(btn);
+    }
+
+    const curRoute = reyslar[activeRoute];
+    document.getElementById('infoRoute').textContent = curRoute.nom;
+    document.getElementById('infoPrice').textContent = curRoute.narx.toLocaleString() + " so'm";
+
+    if (selectedSeat === null) {
+      document.getElementById('infoSeat').textContent = "Avtobusdan joy tanlang";
+      document.getElementById('bookSection').style.display = 'block';
+      document.getElementById('cancelSection').style.display = 'none';
+    } else {
+      document.getElementById('infoSeat').textContent = (selectedSeat + 1) + "-o'rindiq";
+      const egasi = jadval[activeRoute][selectedSeat];
+      if (egasi) {
+        document.getElementById('bookSection').style.display = 'none';
+        document.getElementById('cancelSection').style.display = 'block';
+        document.getElementById('bookedNameDisplay').value = egasi;
+      } else {
+        document.getElementById('bookSection').style.display = 'block';
+        document.getElementById('cancelSection').style.display = 'none';
+      }
+    }
+  }
+
+  function bronQilish() {
+    const bandSoni = jadval[activeRoute].filter(x => x !== '').length;
+    if (bandSoni === 10) {
+      return showToast("Xato: Barcha joylar band! (All seats are reserved)", true);
+    }
+    if (selectedSeat === null) {
+      return showToast("Avval chap tomondan bo'sh joyni tanlang!", true);
+    }
+    if (jadval[activeRoute][selectedSeat] !== "") {
+      return showToast("Xato: Bu joy band!", true);
+    }
+    const ism = document.getElementById('passengerInput').value.trim();
+    if (!ism) {
+      return showToast("Yo'lovchi ismini kiriting!", true);
+    }
+
+    jadval[activeRoute][selectedSeat] = ism;
+    saqlash();
+    document.getElementById('passengerInput').value = '';
+    showToast(`Joy ${selectedSeat + 1} (${ism}) muvaffaqiyatli bron qilindi!`, false);
+    chizish();
+  }
+
+  function bekorQilish() {
+    if (selectedSeat === null) return;
+    if (jadval[activeRoute][selectedSeat] === "") {
+      return showToast("Xato: Bu joy bron qilinmagan!", true);
+    }
+    jadval[activeRoute][selectedSeat] = "";
+    saqlash();
+    showToast("Bron bekor qilindi!", false);
+    chizish();
+  }
+
+  function chiptaYuklash() {
+    if (selectedSeat === null) return;
+    const egasi = jadval[activeRoute][selectedSeat];
+    const r = reyslar[activeRoute];
+    const chiptaMatni =
+`====================================
+         UZBUS ELEKTRON CHIPTA
+====================================
+Yo'nalish : ${r.nom}
+O'rindiq  : ${selectedSeat + 1}-joy
+Yo'lovchi : ${egasi}
+Narxi     : ${r.narx.toLocaleString()} so'm
+Holati    : TO'LANGAN / BRON QILINGAN
+====================================`;
+
+    const blob = new Blob([chiptaMatni], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `Chipta_Joy_${selectedSeat + 1}_${egasi}.txt`;
+    link.click();
+  }
+
+  chizish();
+</script>
+</body>
+</html>
