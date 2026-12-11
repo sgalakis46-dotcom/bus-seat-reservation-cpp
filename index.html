@@ -320,14 +320,12 @@
       color: #fff !important;
       box-shadow: 0 0 15px rgba(14, 165, 233, 0.55);
     }
-    /* Erkak bron qilgan o'rindiq - KO'K */
     .seat.booked-male {
       background: var(--male-bg) !important;
       border-color: var(--male) !important;
       color: #93c5fd !important;
       box-shadow: 0 0 12px rgba(37, 99, 235, 0.3);
     }
-    /* Ayol bron qilgan o'rindiq - PUSHTI */
     .seat.booked-female {
       background: var(--female-bg) !important;
       border-color: var(--female) !important;
@@ -490,7 +488,6 @@
       max-width: 680px;
     }
 
-    /* Zamonaviy avtobus fonli elektron chipta */
     .luxury-ticket {
       position: relative;
       overflow: hidden;
@@ -666,7 +663,7 @@
   <!-- AI OVOZLI XABARNOMA SATRI -->
   <div class="voice-status-bar">
     <span id="voiceLiveText">🤖 AI Ovozli Yordamchi tayyor. Tilni yuqoridan tanlang va o'rindiqni bosing.</span>
-    <button type="button" class="nav-btn" style="padding:6px 12px; font-size:12px;" onclick="speakCurrent(document.getElementById('voiceLiveText').textContent)">▶ O'qish</button>
+    <button type="button" class="nav-btn" style="padding:6px 12px; font-size:12px;" onclick="speakCurrent(document.getElementById('voiceLiveText').textContent.replace(/^🤖\s*/, ''))">▶ O'qish</button>
   </div>
 
   <!-- 3. ASOSIY ISHCHI MAYDON -->
@@ -822,18 +819,18 @@
   let selectedSeats = [];
   let selectedGender = "Erkak";
   let activeCardIndex = 0;
+  let currentAudio = null;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v5_bookings")) || {};
-  let myCards = JSON.parse(localStorage.getItem("uzbus_v5_cards")) || [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v6_bookings")) || {};
+  let myCards = JSON.parse(localStorage.getItem("uzbus_v6_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
-  let myTickets = JSON.parse(localStorage.getItem("uzbus_v5_tickets")) || [];
+  let myTickets = JSON.parse(localStorage.getItem("uzbus_v6_tickets")) || [];
 
-  // Tanlangan 4 til bo'yicha ovozli xabar matnlari
   const VOICE_MESSAGES = {
     "uz-UZ": {
-      langChanged: "O'zbek tili tanlandi.",
+      langChanged: "O'zbek tili tanlandi. Endi xabarlar o'zbekcha o'qiladi.",
       voiceOn: "Ovozli yordamchi yoqildi.",
       seatBookedMale: (n) => `${n}-o'rindiq band. Bu joyni erkak kishi band qilgan. Qayta bron qilib bo'lmaydi.`,
       seatBookedFemale: (n) => `${n}-o'rindiq band. Bu joyni ayol kishi band qilgan. Qayta bron qilib bo'lmaydi.`,
@@ -874,44 +871,80 @@
     return VOICE_MESSAGES[voiceLang] || VOICE_MESSAGES["uz-UZ"];
   }
 
-  function pickBestVoice(langCode) {
-    if (!("speechSynthesis" in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices.length) return null;
-
-    const prefix = langCode.split("-")[0].toLowerCase();
-    // 1. Aniq mos til ovozi
-    let v = voices.find(item => item.lang.toLowerCase() === langCode.toLowerCase());
-    if (v) return v;
-    // 2. Til prefiksi bo'yicha (masalan ru, en, tr)
-    v = voices.find(item => item.lang.toLowerCase().startsWith(prefix));
-    if (v) return v;
-    // 3. Agar o'zbekcha ovoz qurilmada bo'lmasa, eng tabiiy rus yoki ingliz ovozi
-    if (prefix === "uz") {
-      return voices.find(item => item.lang.toLowerCase().startsWith("ru")) ||
-             voices.find(item => item.lang.toLowerCase().startsWith("en")) ||
-             voices[0];
+  function stopAllAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
     }
-    return voices[0];
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function speakBrowserFallback(text, targetLang) {
+    if (!("speechSynthesis" in window)) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const prefix = targetLang.split("-")[0].toLowerCase();
+
+    // Erkak yoki neytral/tabiiy ovozni tanlashga harakat qilamiz
+    let matched = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+    if (!matched.length) {
+      matched = voices.filter(v => v.lang.toLowerCase().startsWith("en") || v.lang.toLowerCase().startsWith("ru"));
+    }
+    const nonElderly = matched.find(v => !/irina|babushka|elderly|grand/i.test(v.name));
+    const chosen = nonElderly || matched[0] || voices[0];
+
+    if (chosen) {
+      utter.voice = chosen;
+      utter.lang = chosen.lang;
+    } else {
+      utter.lang = targetLang;
+    }
+    utter.rate = 0.98;
+    utter.pitch = 0.95;
+    window.speechSynthesis.speak(utter);
   }
 
   function speakCurrent(text, overrideLang = null) {
     const targetLang = overrideLang || voiceLang;
     document.getElementById("voiceLiveText").textContent = "🤖 " + text;
-    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    if (!voiceEnabled) return;
 
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const chosenVoice = pickBestVoice(targetLang);
-    if (chosenVoice) {
-      utter.voice = chosenVoice;
-      utter.lang = chosenVoice.lang;
-    } else {
-      utter.lang = targetLang;
+    stopAllAudio();
+
+    const shortLang = targetLang.split("-")[0].toLowerCase();
+    // 100 belgidan oshmasligi uchun matnni qismlarga bo'lamiz
+    const chunks = text.match(/.{1,120}(?:\s|$)/g) || [text];
+
+    function playChunk(idx) {
+      if (!voiceEnabled || idx >= chunks.length) return;
+      const part = chunks[idx].trim();
+      if (!part) return playChunk(idx + 1);
+
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(part)}`;
+      const audio = new Audio(url);
+      currentAudio = audio;
+
+      audio.onended = () => {
+        if (idx + 1 < chunks.length) {
+          playChunk(idx + 1);
+        }
+      };
+
+      audio.onerror = () => {
+        currentAudio = null;
+        speakBrowserFallback(text, targetLang);
+      };
+
+      audio.play().catch(() => {
+        currentAudio = null;
+        speakBrowserFallback(text, targetLang);
+      });
     }
-    utter.rate = 0.96;
-    utter.pitch = 1.02;
-    window.speechSynthesis.speak(utter);
+
+    playChunk(0);
   }
 
   function changeVoiceLang() {
@@ -929,12 +962,8 @@
     } else {
       btn.className = "nav-btn voice-off";
       btn.textContent = "🔇 AI Ovoz: O'chiq";
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopAllAudio();
     }
-  }
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = () => {};
   }
 
   function init() {
@@ -959,7 +988,7 @@
 
     renderCards();
     updateTicketCounter();
-    searchRoute(false);
+    searchRoute();
   }
 
   function populateDistricts(regionId, districtId) {
@@ -988,7 +1017,7 @@
     populateDistricts("toRegion", "toDistrict");
     tDist.value = tempDist;
 
-    searchRoute(false);
+    searchRoute();
   }
 
   function getRouteKey() {
@@ -1038,7 +1067,7 @@
     };
   }
 
-  function searchRoute(shouldSpeak = false) {
+  function searchRoute() {
     const fR = document.getElementById("fromRegion").value;
     const fD = document.getElementById("fromDistrict").value;
     const tR = document.getElementById("toRegion").value;
@@ -1091,7 +1120,7 @@
       }
 
       const isVip = i <= VIP_COUNT;
-      const genderLabel = bookedMap[i]; // "Erkak" yoki "Ayol"
+      const genderLabel = bookedMap[i];
       const isSelected = selectedSeats.includes(i);
 
       let bookedClass = "";
@@ -1219,7 +1248,7 @@
     const type = raw.startsWith("9860") ? "HUMO" : (raw.startsWith("8600") ? "UZCARD" : "VISA/MC");
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbus_v5_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbus_v6_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNumber").value = "";
     document.getElementById("newCardExpiry").value = "";
@@ -1281,15 +1310,14 @@
     });
 
     saveDB();
-    localStorage.setItem("uzbus_v5_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbus_v6_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCounter();
-    searchRoute(false);
+    searchRoute();
     openTicketsModal();
     speakCurrent(getMsg().paymentDone(selectedGender));
   }
 
-  // Chipta ma'lumotidan deterministik matritsa (21x21) chizish
   function drawQrMatrix(canvas, payload) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -1380,7 +1408,7 @@
   }
 
   function saveDB() {
-    localStorage.setItem("uzbus_v5_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbus_v6_bookings", JSON.stringify(bookingsDB));
   }
 
   function updateTicketCounter() {
