@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UzBus Ticket — O'zbekiston bo'ylab avtobus chiptalarini onlayn xarid qilish</title>
-  <meta name="description" content="O'zbekistonning barcha viloyatlari bo'ylab avtobus reyslarini qidirish, o'rindiq tanlash va Uzcard/Humo orqali onlayn chipta sotib olish.">
+  <title>UzBus Ticket — Viloyat va Tumanlar bo'yicha Avtobus Bron Tizimi</title>
   <style>
     :root {
       --bg: #070b14;
@@ -14,8 +13,9 @@
       --primary: #2563eb;
       --primary-light: #3b82f6;
       --accent: #10b981;
+      --vip: #f59e0b;
+      --vip-bg: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
-      --warning: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -29,16 +29,16 @@
 
     /* Navbar */
     .navbar {
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(17, 24, 39, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 15px 24px;
       position: sticky;
       top: 0;
       z-index: 50;
     }
     .nav-inner {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -46,7 +46,6 @@
     }
     .logo { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
     .logo span { color: #38bdf8; }
-    .nav-actions { display: flex; gap: 12px; align-items: center; }
     .nav-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -60,45 +59,69 @@
     }
     .nav-btn:hover { border-color: var(--primary-light); color: #60a5fa; }
 
-    /* Asosiy konteyner */
-    .main-wrap { max-width: 1180px; margin: 28px auto; padding: 0 20px; }
+    .main-wrap { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
 
-    /* Qidiruv paneli (AvtoTicket uslubida) */
+    /* Qidiruv paneli: Viloyat + Tuman/Shahar + Sana */
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.4);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
-    .search-grid {
+    .location-row {
       display: grid;
-      grid-template-columns: 1.2fr auto 1.2fr 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .location-row { grid-template-columns: 1fr; }
+      .swap-btn { transform: rotate(90deg); justify-self: center; }
+    }
+    .loc-card {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .loc-card { grid-template-columns: 1fr; } }
+    .loc-card-title {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .bottom-search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
       gap: 14px;
       align-items: end;
     }
-    @media (max-width: 900px) {
-      .search-grid { grid-template-columns: 1fr; }
-      .swap-btn { transform: rotate(90deg); justify-self: center; }
-    }
+    @media (max-width: 640px) { .bottom-search-row { grid-template-columns: 1fr; } }
+
     .field label {
       display: block;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
-    select, input[type="date"], input[type="text"], input[type="tel"] {
+    select, input[type="date"], input[type="number"], input[type="tel"] {
       width: 100%;
-      padding: 14px 16px;
+      padding: 12px 14px;
       background: #090e1a;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
       transition: 0.2s;
     }
@@ -119,20 +142,21 @@
     }
     .swap-btn:hover { background: var(--primary); color: #fff; }
     .search-btn {
-      padding: 15px 28px;
+      padding: 13px 28px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       border: none;
-      border-radius: 14px;
+      border-radius: 13px;
       color: #fff;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
       transition: 0.2s;
+      height: 46px;
     }
     .search-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
 
-    /* Reys ma'lumotlari kartasi */
+    /* Reys va Vaqt banneri */
     .route-banner {
       background: linear-gradient(135deg, #16213e, #0f172a);
       border: 1px solid #293855;
@@ -145,26 +169,32 @@
       gap: 16px;
       margin-bottom: 24px;
     }
-    .route-info h2 { font-size: 20px; margin-bottom: 6px; }
+    .route-info h2 { font-size: 19px; margin-bottom: 8px; }
     .route-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
     .route-meta span b { color: var(--text); }
+    .price-badges { display: flex; gap: 12px; flex-wrap: wrap; }
     .price-tag {
-      text-align: right;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 14px;
+      text-align: right;
     }
-    .price-tag small { display: block; font-size: 11px; color: #6ee7b7; }
-    .price-tag strong { font-size: 20px; color: #34d399; }
+    .price-tag.vip-tag {
+      background: var(--vip-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .price-tag small { display: block; font-size: 11px; color: #94a3b8; }
+    .price-tag strong { font-size: 17px; color: #34d399; }
+    .price-tag.vip-tag strong { color: #fbbf24; }
 
-    /* Asosiy ishchi maydon (Avtobus sxemasi + Buyurtma) */
+    /* Asosiy ishchi maydon */
     .workspace {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 24px;
     }
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--surface);
@@ -173,45 +203,58 @@
       padding: 24px;
     }
 
-    /* 40 o'rinli avtobus saloni */
+    /* Izohlar */
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
+      gap: 14px;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-    .legend-item { display: flex; align-items: center; gap: 7px; }
-    .box-sample { width: 16px; height: 16px; border-radius: 5px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .box-sample { width: 15px; height: 15px; border-radius: 5px; }
 
+    /* Avtobus saloni (4 ta Lyuks + 36 ta Standart = 40 o'rin) */
     .bus-body {
       background: #090d16;
       border: 2px solid #1e293b;
       border-radius: 36px 36px 20px 20px;
-      padding: 22px 18px;
-      max-width: 430px;
+      padding: 20px 16px;
+      max-width: 440px;
       margin: 0 auto;
     }
     .bus-front {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 8px 14px;
-      margin-bottom: 16px;
+      padding: 0 8px 12px;
+      margin-bottom: 14px;
       border-bottom: 2px dashed #1e293b;
       font-size: 13px;
       color: var(--muted);
     }
-    .seats-40 {
+    .zone-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 8px 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .zone-label.vip-zone { color: #fbbf24; }
+    .zone-label.std-zone { color: #38bdf8; margin-top: 16px; }
+
+    .seats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr) 34px repeat(2, 1fr);
+      grid-template-columns: repeat(2, 1fr) 30px repeat(2, 1fr);
       gap: 9px;
     }
     .seat {
-      height: 48px;
+      height: 50px;
       border-radius: 11px;
       border: 1.5px solid #10b981;
       background: rgba(16, 185, 129, 0.12);
@@ -224,55 +267,110 @@
       align-items: center;
       justify-content: center;
       transition: 0.15s;
-      position: relative;
     }
-    .seat:hover:not(.booked) { transform: scale(1.06); background: rgba(16, 185, 129, 0.25); }
+    .seat.vip {
+      border-color: var(--vip);
+      background: var(--vip-bg);
+      color: #fbbf24;
+    }
+    .seat:hover:not(.booked) { transform: scale(1.05); filter: brightness(1.15); }
     .seat.selected {
-      background: var(--primary);
-      border-color: #60a5fa;
-      color: #fff;
+      background: var(--primary) !important;
+      border-color: #60a5fa !important;
+      color: #fff !important;
       box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
     }
     .seat.booked {
-      background: #1e293b;
-      border-color: #334155;
-      color: #64748b;
-      cursor: pointer;
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
     }
-    .seat.booked:hover { border-color: var(--danger); color: #fca5a5; }
-    .seat small { font-size: 9px; font-weight: 500; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .seat.booked:hover { border-color: var(--danger) !important; color: #fca5a5 !important; }
+    .seat small { font-size: 10px; font-weight: 600; margin-top: 1px; }
 
-    /* O'ng panel: To'lov va Yo'lovchi */
-    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    /* O'ng panel: Jins tanlash, Yuk hisobi, To'lov */
+    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
     .selected-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      min-height: 36px;
-      margin-bottom: 18px;
+      gap: 7px;
+      min-height: 32px;
+      margin-bottom: 14px;
     }
     .chip {
       background: rgba(59, 130, 246, 0.18);
       border: 1px solid rgba(59, 130, 246, 0.4);
       color: #93c5fd;
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 99px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
     }
+    .chip.vip-chip {
+      background: var(--vip-bg);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
 
-    /* Karta tanlash va qo'shish */
-    .cards-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    /* Erkak / Ayol tanlash tugmalari */
+    .gender-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .gender-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #090e1a;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .gender-btn.active-male {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    .gender-btn.active-female {
+      border-color: #ec4899;
+      background: rgba(236, 72, 153, 0.18);
+      color: #f9a8d4;
+    }
+
+    /* Yuk hisob-kitobi kartasi */
+    .luggage-box {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .luggage-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .extra-charge-text {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    /* Kartalar */
+    .cards-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .pay-card {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
+      border-radius: 12px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      transition: 0.2s;
     }
     .pay-card.active { border-color: #10b981; background: linear-gradient(135deg, #064e3b, #0f172a); }
     .card-type { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #2563eb; color: #fff; }
@@ -283,42 +381,40 @@
       border: 1px dashed #475569;
       color: #94a3b8;
       width: 100%;
-      padding: 10px;
-      border-radius: 12px;
+      padding: 9px;
+      border-radius: 11px;
       cursor: pointer;
-      font-size: 13px;
-      margin-bottom: 16px;
+      font-size: 12px;
+      margin-bottom: 14px;
     }
-    .add-card-toggle:hover { border-color: #38bdf8; color: #38bdf8; }
-
     .new-card-form {
       background: #090e1a;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
       display: none;
     }
-    .row-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin-top: 10px; }
+    .row-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; margin-top: 8px; }
 
     .summary-box {
       background: #090e1a;
       border-radius: 14px;
       padding: 14px 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
     }
-    .sum-line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--muted); }
-    .sum-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #34d399; border-top: 1px solid var(--border); padding-top: 10px; }
+    .sum-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; color: var(--muted); }
+    .sum-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #34d399; border-top: 1px solid var(--border); padding-top: 9px; margin-top: 6px; }
 
     .pay-btn {
       width: 100%;
-      padding: 16px;
+      padding: 15px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
@@ -326,7 +422,7 @@
     }
     .pay-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-    /* Modal (Chiptalar va SMS tasdiqlash) */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -342,9 +438,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      max-width: 460px;
+      max-width: 470px;
       width: 100%;
-      padding: 26px;
+      padding: 24px;
       max-height: 88vh;
       overflow-y: auto;
     }
@@ -352,141 +448,187 @@
       background: #090e1a;
       border: 1.5px dashed #3b82f6;
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      position: relative;
+      padding: 15px;
+      margin-bottom: 12px;
     }
     .qr-mock {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       background: repeating-linear-gradient(45deg, #fff 0, #fff 4px, #000 4px, #000 8px);
       border-radius: 8px;
       border: 3px solid #fff;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
 
-<!-- Yuqori panel -->
 <nav class="navbar">
   <div class="nav-inner">
     <div class="logo">🚌 UzBus<span>Ticket</span></div>
-    <div class="nav-actions">
-      <button class="nav-btn" onclick="openTicketsModal()">🎫 Mening chiptalarim (<span id="myTicketsCount">0</span>)</button>
-    </div>
+    <button class="nav-btn" onclick="openTicketsModal()">🎫 Mening chiptalarim (<span id="myTicketsCount">0</span>)</button>
   </div>
 </nav>
 
 <div class="main-wrap">
 
-  <!-- 1. QIDIRUV PANELI (Qayerdan -> Qayerga -> Sana) -->
+  <!-- 1. VILOYAT + SHAHAR/TUMAN + SANA QIDIRUV MENYUSI -->
   <div class="search-box">
-    <div class="search-grid">
-      <div class="field">
-        <label>Qayerdan (Jo'nash hududi)</label>
-        <select id="fromSelect"></select>
+    <div class="location-row">
+      <!-- Qayerdan -->
+      <div class="loc-card">
+        <div class="loc-card-title">📍 Qayerdan (Jo'nash)</div>
+        <div class="field">
+          <label>Viloyat / Respublika</label>
+          <select id="fromRegion" onchange="populateDistricts('fromRegion', 'fromDistrict'); searchRoute();"></select>
+        </div>
+        <div class="field">
+          <label>Shahar yoki Tuman</label>
+          <select id="fromDistrict" onchange="searchRoute()"></select>
+        </div>
       </div>
 
-      <button class="swap-btn" title="Yo'nalishni almashtirish" onclick="swapRegions()">⇄</button>
+      <button class="swap-btn" title="Yo'nalishni almashtirish" onclick="swapLocations()">⇄</button>
 
-      <div class="field">
-        <label>Qayerga (Borish hududi)</label>
-        <select id="toSelect"></select>
+      <!-- Qayerga -->
+      <div class="loc-card">
+        <div class="loc-card-title">🏁 Qayerga (Borish)</div>
+        <div class="field">
+          <label>Viloyat / Respublika</label>
+          <select id="toRegion" onchange="populateDistricts('toRegion', 'toDistrict'); searchRoute();"></select>
+        </div>
+        <div class="field">
+          <label>Shahar yoki Tuman</label>
+          <select id="toDistrict" onchange="searchRoute()"></select>
+        </div>
       </div>
+    </div>
 
+    <div class="bottom-search-row">
       <div class="field">
         <label>Safar sanasi</label>
-        <input type="date" id="dateInput">
+        <input type="date" id="dateInput" onchange="searchRoute()">
       </div>
-
-      <button class="search-btn" onclick="searchRoute()">🔍 Reysni topish</button>
+      <button class="search-btn" onclick="searchRoute()">🔍 Reys va vaqtni ko'rish</button>
     </div>
   </div>
 
-  <!-- 2. REYS HAQIDA MA'LUMOT -->
+  <!-- 2. REYS, KETISH/BORISH VAQTI VA NARXLAR BANNERI -->
   <div class="route-banner">
     <div class="route-info">
-      <h2 id="bannerTitle">Toshkent shahri ➔ Samarqand viloyati</h2>
+      <h2 id="bannerTitle">Toshkent shahri (Yunusobod tumani) ➔ Samarqand viloyati (Samarqand shahri)</h2>
       <div class="route-meta">
-        <span>🚌 Avtobus: <b>Yutong ZK6122H9 (40 o'rin, Wi-Fi, Konditsioner)</b></span>
-        <span>🕒 Jo'nash: <b>08:30</b></span>
+        <span>🕒 Ketish: <b id="bannerDepart" style="color:#38bdf8;">08:00</b></span>
+        <span>🏁 Borish: <b id="bannerArrive" style="color:#34d399;">13:10</b></span>
+        <span>⏱ Davomiyligi: <b id="bannerDuration">5 soat 10 daq</b></span>
         <span>📏 Masofa: <b id="bannerDist">310 km</b></span>
-        <span>💺 Bo'sh joylar: <b id="bannerFree" style="color:#34d399;">36 / 40</b></span>
+        <span>💺 Bo'sh joylar: <b id="bannerFree">36 / 40</b></span>
       </div>
     </div>
-    <div class="price-tag">
-      <small>1 ta chipta narxi</small>
-      <strong id="bannerPrice">95 000 so'm</strong>
+    <div class="price-badges">
+      <div class="price-tag">
+        <small>Standart (5–40 joy)</small>
+        <strong id="bannerStdPrice">95 000 so'm</strong>
+      </div>
+      <div class="price-tag vip-tag">
+        <small>👑 Lyuks (1–4 joy, +35%)</small>
+        <strong id="bannerVipPrice">128 250 so'm</strong>
+      </div>
     </div>
   </div>
 
   <!-- 3. ASOSIY ISHCHI MAYDON -->
   <div class="workspace">
 
-    <!-- Chap: 40 o'rinli avtobus saloni -->
+    <!-- Chap: 40 o'rinli avtobus (1-4 Lyuks, 5-40 Standart) -->
     <div class="card">
       <div class="legend">
-        <div class="legend-item"><div class="box-sample" style="background:rgba(16,185,129,0.2); border:1.5px solid #10b981;"></div>Bo'sh joy</div>
-        <div class="legend-item"><div class="box-sample" style="background:#2563eb;"></div>Siz tanlagan</div>
-        <div class="legend-item"><div class="box-sample" style="background:#1e293b; border:1px solid #334155;"></div>Band (bosib bekor qilish)</div>
+        <div class="legend-item"><div class="box-sample" style="background:rgba(245,158,11,0.2); border:1.5px solid #f59e0b;"></div>Lyuks (1–4)</div>
+        <div class="legend-item"><div class="box-sample" style="background:rgba(16,185,129,0.2); border:1.5px solid #10b981;"></div>Standart (5–40)</div>
+        <div class="legend-item"><div class="box-sample" style="background:#2563eb;"></div>Tanlangan</div>
+        <div class="legend-item"><div class="box-sample" style="background:#1e293b; border:1px solid #334155;"></div>Band (Erkak / Ayol)</div>
       </div>
 
       <div class="bus-body">
         <div class="bus-front">
-          <span>🛞 Haydovchi</span>
-          <span>🚪 Old eshik</span>
+          <span>🛞 Haydovchi (Old qism)</span>
+          <span>🚪 Kirish</span>
         </div>
-        <div class="seats-40" id="seatsContainer"></div>
+
+        <div class="zone-label vip-zone">
+          <span>👑 LYUKS O'RINDIQLAR (Haydovchiga yaqin)</span>
+          <span>+35%</span>
+        </div>
+        <div class="seats-grid" id="vipSeatsGrid"></div>
+
+        <div class="zone-label std-zone">
+          <span>💺 STANDART O'RINDIQLAR</span>
+          <span>Asosiy narx</span>
+        </div>
+        <div class="seats-grid" id="stdSeatsGrid"></div>
       </div>
     </div>
 
-    <!-- O'ng: Yo'lovchi va Onlayn to'lov -->
+    <!-- O'ng: Jins (Erkak/Ayol), Yuk hisob-kitobi, Karta va To'lov -->
     <div class="card">
-      <div class="section-title">
-        <span>🧾 Buyurtma va To'lov</span>
-      </div>
+      <div class="section-title">🧾 Buyurtma va To'lov tafsilotlari</div>
 
-      <div class="field" style="margin-bottom:10px;">
+      <div class="field" style="margin-bottom:8px;">
         <label>Tanlangan o'rindiqlar</label>
         <div class="selected-chips" id="selectedChips">
-          <span style="color:var(--muted); font-size:13px;">Avtobus sxemasidan joy tanlang...</span>
+          <span style="color:var(--muted); font-size:13px;">Avtobusdan joy tanlang...</span>
+        </div>
+      </div>
+
+      <!-- Erkak yoki Ayol menyusi -->
+      <div class="field">
+        <label>Yo'lovchi (Erkak yoki Ayol)</label>
+        <div class="gender-group">
+          <button type="button" class="gender-btn active-male" id="btnMale" onclick="setGender('Erkak')">👨 Erkak</button>
+          <button type="button" class="gender-btn" id="btnFemale" onclick="setGender('Ayol')">👩 Ayol</button>
         </div>
       </div>
 
       <div class="field" style="margin-bottom:12px;">
-        <label>Yo'lovchi ism-familiyasi</label>
-        <input type="text" id="passengerName" placeholder="Masalan: Amirbek Nasrilloyev">
-      </div>
-
-      <div class="field" style="margin-bottom:16px;">
         <label>Telefon raqam (SMS chipta uchun)</label>
         <input type="tel" id="passengerPhone" placeholder="+998 90 123 45 67">
       </div>
 
-      <!-- To'lov kartalari -->
+      <!-- Yuk vazni va 10 kg limit hisobi -->
+      <div class="luggage-box">
+        <div class="field" style="margin-bottom:0;">
+          <label>Qo'shimcha yuk vazni (kg) — Bepul limit: 10 kg</label>
+          <input type="number" id="luggageKg" min="0" max="100" step="1" value="0" oninput="updateOrderSummary()">
+        </div>
+        <div class="luggage-hint" id="luggageInfo">
+          10 kg gacha yuk bepul. 10 kg dan oshgan har 1 kg uchun tanlangan chipta narxining <b>10%</b> miqdorida qo'shimcha to'lov hisoblanadi.
+        </div>
+      </div>
+
+      <!-- Plastik kartalar -->
       <div class="field">
-        <label>To'lov kartasini tanlang (Uzcard / Humo / Visa)</label>
+        <label>To'lov kartasi (Uzcard / Humo / Visa)</label>
         <div class="cards-list" id="cardsList"></div>
       </div>
 
-      <button class="add-card-toggle" onclick="toggleAddCard()">+ Yangi plastik karta qo'shish</button>
+      <button type="button" class="add-card-toggle" onclick="toggleAddCard()">+ Yangi plastik karta qo'shish</button>
 
       <div class="new-card-form" id="newCardForm">
         <input type="text" id="newCardNumber" maxlength="19" placeholder="8600 0000 0000 0000" oninput="formatCardNumber(this)">
         <div class="row-2">
           <input type="text" id="newCardExpiry" maxlength="5" placeholder="MM/YY (12/28)">
-          <button class="search-btn" style="padding:10px;" onclick="saveNewCard()">Saqlash</button>
+          <button type="button" class="search-btn" style="padding:8px; height:auto; font-size:13px;" onclick="saveNewCard()">Saqlash</button>
         </div>
       </div>
 
-      <!-- Hisob-kitob -->
+      <!-- Umumiy hisob-kitob -->
       <div class="summary-box">
-        <div class="sum-line"><span>Chiptalar soni:</span><b id="sumCount">0 ta</b></div>
-        <div class="sum-line"><span>Xizmat haqi (0%):</span><b>0 so'm</b></div>
+        <div class="sum-line"><span>Chiptalar narxi (<span id="sumSeatCount">0</span> ta):</span><b id="sumSeatsCost">0 so'm</b></div>
+        <div class="sum-line"><span>Ortiqcha yuk to'lovi (<span id="sumExtraKg">0</span> kg):</span><b id="sumLuggageCost" class="extra-charge-text">0 so'm</b></div>
         <div class="sum-total"><span>Jami to'lov:</span><span id="sumTotal">0 so'm</span></div>
       </div>
 
-      <button class="pay-btn" onclick="startPayment()">💳 Onlayn to'lash va Chipta olish</button>
+      <button type="button" class="pay-btn" onclick="startPayment()">💳 Onlayn to'lash va Chipta olish</button>
     </div>
 
   </div>
@@ -496,10 +638,8 @@
 <div class="modal-backdrop" id="smsModal">
   <div class="modal">
     <h3 style="margin-bottom:8px;">📲 To'lovni tasdiqlash</h3>
-    <p style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="smsDesc">
-      Kartangizga biriktirilgan raqamga SMS-kod yuborildi (Demo kod: <b>1111</b>).
-    </p>
-    <input type="text" id="smsCodeInput" maxlength="4" placeholder="4 xonali kodni kiriting (1111)" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:16px;">
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="smsDesc"></p>
+    <input type="text" id="smsCodeInput" maxlength="4" placeholder="Kod: 1111" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:16px; width:100%; padding:12px; background:#090e1a; border:1px solid var(--border); border-radius:12px; color:#fff;">
     <div style="display:flex; gap:10px;">
       <button class="nav-btn" style="flex:1;" onclick="closeModal('smsModal')">Bekor qilish</button>
       <button class="pay-btn" style="flex:2; padding:12px;" onclick="confirmPayment()">Tasdiqlash</button>
@@ -519,53 +659,139 @@
 </div>
 
 <script>
-  // O'zbekistonning barcha 14 ta hududi
-  const HUDUDLAR = [
-    "Toshkent shahri",
-    "Toshkent viloyati",
-    "Samarqand viloyati",
-    "Buxoro viloyati",
-    "Andijon viloyati",
-    "Farg'ona viloyati",
-    "Namangan viloyati",
-    "Qashqadaryo viloyati",
-    "Surxondaryo viloyati",
-    "Jizzax viloyati",
-    "Sirdaryo viloyati",
-    "Navoiy viloyati",
-    "Xorazm viloyati",
-    "Qoraqalpog'iston Respublikasi"
-  ];
+  // O'zbekistonning barcha 14 ta hududi va shahar/tumanlari
+  const HUDUDLAR_TUMANLAR = {
+    "Toshkent shahri": [
+      "Yunusobod tumani", "Chilonzor tumani", "Mirzo Ulug'bek tumani", "Yakkasaroy tumani",
+      "Mirobod tumani", "Sergeli tumani", "Yashnobod tumani", "Olmazor tumani",
+      "Uchtepa tumani", "Shayxontohur tumani", "Bektemir tumani", "Yangihayot tumani"
+    ],
+    "Toshkent viloyati": [
+      "Nurafshon shahri", "Angren shahri", "Bekobod shahri", "Chirchiq shahri",
+      "Olmaliq shahri", "Ohangaron shahri", "Yangiyo'l shahri", "Bo'ka tumani",
+      "Bo'stonliq tumani", "Zangiota tumani", "Qibray tumani", "Parkent tumani",
+      "Piskent tumani", "Oqqo'rg'on tumani", "Quyichirchiq tumani", "O'rtachirchiq tumani",
+      "Chinoz tumani", "Yuqorichirchiq tumani", "Yangiyo'l tumani"
+    ],
+    "Samarqand viloyati": [
+      "Samarqand shahri", "Kattaqo'rg'on shahri", "Bulung'ur tumani", "Ishtixon tumani",
+      "Jomboy tumani", "Kattaqo'rg'on tumani", "Narpay tumani", "Nurobod tumani",
+      "Oqdaryo tumani", "Payariq tumani", "Pastdarg'om tumani", "Paxtachi tumani",
+      "Samarqand tumani", "Toyloq tumani", "Urgut tumani", "Qo'shrabot tumani"
+    ],
+    "Buxoro viloyati": [
+      "Buxoro shahri", "Kogon shahri", "Olot tumani", "Buxoro tumani",
+      "Vobkent tumani", "G'ijduvon tumani", "Jondor tumani", "Kogon tumani",
+      "Qorako'l tumani", "Qorovulbozor tumani", "Peshku tumani", "Romitan tumani", "Shofirkon tumani"
+    ],
+    "Andijon viloyati": [
+      "Andijon shahri", "Xonobod shahri", "Andijon tumani", "Asaka tumani",
+      "Baliqchi tumani", "Bo'ston tumani", "Buloqboshi tumani", "Izboskan tumani",
+      "Jalolquduq tumani", "Marhamat tumani", "Oltinko'l tumani", "Paxtaobod tumani",
+      "Ulug'nor tumani", "Xo'jaobod tumani", "Shahrixon tumani"
+    ],
+    "Farg'ona viloyati": [
+      "Farg'ona shahri", "Marg'ilon shahri", "Qo'qon shahri", "Quvasoy shahri",
+      "Beshariq tumani", "Bog'dod tumani", "Buvayda tumani", "Dang'ara tumani",
+      "Yozyovon tumani", "Quva tumani", "Oltiariq tumani", "Qo'shtepa tumani",
+      "Rishton tumani", "So'x tumani", "Toshloq tumani", "Uchko'prik tumani",
+      "Farg'ona tumani", "Furqat tumani"
+    ],
+    "Namangan viloyati": [
+      "Namangan shahri", "Chortoq tumani", "Chust tumani", "Kosonsoy tumani",
+      "Mingbuloq tumani", "Namangan tumani", "Norin tumani", "Pop tumani",
+      "To'raqo'rg'on tumani", "Uychi tumani", "Uchqo'rg'on tumani", "Yangiqo'rg'on tumani", "Davlatobod tumani"
+    ],
+    "Qashqadaryo viloyati": [
+      "Qarshi shahri", "Shahrisabz shahri", "G'uzor tumani", "Dehqonobod tumani",
+      "Kasbi tumani", "Kitob tumani", "Koson tumani", "Mirishkor tumani",
+      "Muborak tumani", "Nishon tumani", "Chiroqchi tumani", "Shahrisabz tumani",
+      "Yakkabog' tumani", "Ko'kdala tumani"
+    ],
+    "Surxondaryo viloyati": [
+      "Termiz shahri", "Angor tumani", "Boysun tumani", "Denov tumani",
+      "Jarqo'rg'on tumani", "Qiziriq tumani", "Qumqo'rg'on tumani", "Muzrabot tumani",
+      "Oltinsoy tumani", "Sariosiyo tumani", "Termiz tumani", "Uzun tumani", "Sherobod tumani", "Sho'rchi tumani"
+    ],
+    "Jizzax viloyati": [
+      "Jizzax shahri", "Arnasoy tumani", "Baxmal tumani", "Do'stlik tumani",
+      "Zarbdor tumani", "Zafarobod tumani", "Zomin tumani", "Mirzacho'l tumani",
+      "Paxtakor tumani", "Forish tumani", "Yangiobod tumani", "G'allaorol tumani"
+    ],
+    "Sirdaryo viloyati": [
+      "Guliston shahri", "Shirin shahri", "Yangiyer shahri", "Oqoltin tumani",
+      "Boyovut tumani", "Guliston tumani", "Mirzaobod tumani", "Sayxunobod tumani",
+      "Sardoba tumani", "Sirdaryo tumani", "Xovos tumani"
+    ],
+    "Navoiy viloyati": [
+      "Navoiy shahri", "Zarafshon shahri", "G'ozg'on shahri", "Karmana tumani",
+      "Konimex tumani", "Navbahor tumani", "Nurota tumani", "Tomdi tumani",
+      "Uchquduq tumani", "Qiziltepa tumani"
+    ],
+    "Xorazm viloyati": [
+      "Urganch shahri", "Xiva shahri", "Bog'ot tumani", "Gurlan tumani",
+      "Qo'shko'pir tumani", "Urganch tumani", "Xazarasp tumani", "Xonqa tumani",
+      "Xiva tumani", "Shovot tumani", "Yangiariq tumani", "Yangibozor tumani", "Tuproqqal'a tumani"
+    ],
+    "Qoraqalpog'iston Respublikasi": [
+      "Nukus shahri", "Amudaryo tumani", "Beruniy tumani", "Bo'zatov tumani",
+      "Kegeyli tumani", "Mo'ynoq tumani", "Nukus tumani", "Qonliko'l tumani",
+      "Qo'ng'irot tumani", "Qorao'zak tumani", "Taxiatosh tumani", "Taxtako'pir tumani",
+      "To'rtko'l tumani", "Xo'jayli tumani", "Chimboy tumani", "Ellikqal'a tumani"
+    ]
+  };
 
-  // Har bir hududning shartli koordinatasi (masofa va narxni real hisoblash uchun)
-  const KOORD = [0, 40, 310, 560, 360, 320, 290, 450, 680, 200, 120, 460, 980, 1120];
+  // Har bir hududning shartli masofa indeksi (km)
+  const KOORD = {
+    "Toshkent shahri": 0,
+    "Toshkent viloyati": 35,
+    "Sirdaryo viloyati": 120,
+    "Jizzax viloyati": 200,
+    "Namangan viloyati": 290,
+    "Samarqand viloyati": 310,
+    "Farg'ona viloyati": 320,
+    "Andijon viloyati": 360,
+    "Qashqadaryo viloyati": 450,
+    "Navoiy viloyati": 460,
+    "Buxoro viloyati": 560,
+    "Surxondaryo viloyati": 680,
+    "Xorazm viloyati": 980,
+    "Qoraqalpog'iston Respublikasi": 1120
+  };
 
   const TOTAL_SEATS = 40;
+  const VIP_COUNT = 4; // 1-4 o'rindiqlar Lyuks (haydovchiga yaqin)
+  const LUGGAGE_LIMIT_KG = 10;
+  const EXTRA_KG_RATE = 0.10; // Har 1 kg uchun chipta narxining 10% i
+
   let selectedSeats = [];
+  let selectedGender = "Erkak";
   let activeCardIndex = 0;
 
-  // Saqlangan ma'lumotlar (localStorage)
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v2_bookings")) || {};
-  let myCards = JSON.parse(localStorage.getItem("uzbus_v2_cards")) || [
+  // Saqlangan ma'lumotlar (faqat "Erkak" yoki "Ayol" saqlanadi)
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbus_v3_bookings")) || {};
+  let myCards = JSON.parse(localStorage.getItem("uzbus_v3_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
-  let myTickets = JSON.parse(localStorage.getItem("uzbus_v2_tickets")) || [];
+  let myTickets = JSON.parse(localStorage.getItem("uzbus_v3_tickets")) || [];
 
-  // Boshlang'ich sozlash
   function init() {
-    const fromSel = document.getElementById("fromSelect");
-    const toSel = document.getElementById("toSelect");
+    const regions = Object.keys(HUDUDLAR_TUMANLAR);
+    const fromReg = document.getElementById("fromRegion");
+    const toReg = document.getElementById("toRegion");
 
-    HUDUDLAR.forEach((h, i) => {
-      fromSel.add(new Option(h, i));
-      toSel.add(new Option(h, i));
+    regions.forEach(r => {
+      fromReg.add(new Option(r, r));
+      toReg.add(new Option(r, r));
     });
 
-    fromSel.value = 0; // Toshkent shahri
-    toSel.value = 2;   // Samarqand viloyati
+    fromReg.value = "Toshkent shahri";
+    toReg.value = "Samarqand viloyati";
 
-    // Bugungi sanani o'rnatish
+    populateDistricts("fromRegion", "fromDistrict");
+    populateDistricts("toRegion", "toDistrict");
+
     const today = new Date().toISOString().split("T")[0];
     document.getElementById("dateInput").value = today;
     document.getElementById("dateInput").min = today;
@@ -575,88 +801,159 @@
     searchRoute();
   }
 
-  function swapRegions() {
-    const f = document.getElementById("fromSelect");
-    const t = document.getElementById("toSelect");
-    const temp = f.value;
-    f.value = t.value;
-    t.value = temp;
+  function populateDistricts(regionId, districtId) {
+    const regName = document.getElementById(regionId).value;
+    const distSel = document.getElementById(districtId);
+    distSel.innerHTML = "";
+    HUDUDLAR_TUMANLAR[regName].forEach(d => {
+      distSel.add(new Option(d, d));
+    });
+  }
+
+  function swapLocations() {
+    const fReg = document.getElementById("fromRegion");
+    const tReg = document.getElementById("toRegion");
+    const fDist = document.getElementById("fromDistrict");
+    const tDist = document.getElementById("toDistrict");
+
+    const tempReg = fReg.value;
+    const tempDist = fDist.value;
+
+    fReg.value = tReg.value;
+    populateDistricts("fromRegion", "fromDistrict");
+    fDist.value = tDist.value;
+
+    tReg.value = tempReg;
+    populateDistricts("toRegion", "toDistrict");
+    tDist.value = tempDist;
+
     searchRoute();
   }
 
   function getRouteKey() {
-    const f = document.getElementById("fromSelect").value;
-    const t = document.getElementById("toSelect").value;
+    const fR = document.getElementById("fromRegion").value;
+    const fD = document.getElementById("fromDistrict").value;
+    const tR = document.getElementById("toRegion").value;
+    const tD = document.getElementById("toDistrict").value;
     const d = document.getElementById("dateInput").value;
-    return `${f}_${t}_${d}`;
+    return `${fR}__${fD}__${tR}__${tD}__${d}`;
   }
 
-  function getRouteMetrics() {
-    const f = parseInt(document.getElementById("fromSelect").value);
-    const t = parseInt(document.getElementById("toSelect").value);
-    let dist = Math.abs(KOORD[f] - KOORD[t]);
-    if (dist === 0) dist = 45;
-    // Narxni masofaga qarab hisoblash (kamida 45 000 so'm)
-    const price = Math.max(45000, Math.round((dist * 310) / 5000) * 5000);
-    return { fromName: HUDUDLAR[f], toName: HUDUDLAR[t], dist, price };
+  function getRouteDetails() {
+    const fR = document.getElementById("fromRegion").value;
+    const fD = document.getElementById("fromDistrict").value;
+    const tR = document.getElementById("toRegion").value;
+    const tD = document.getElementById("toDistrict").value;
+
+    let dist = Math.abs(KOORD[fR] - KOORD[tR]);
+    if (fD !== tD) dist += 15;
+    if (dist === 0) dist = 35;
+
+    // O'rtacha tezlik ~60 km/soat
+    const totalMinutes = Math.max(45, Math.round((dist / 60) * 60));
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+
+    // Ketish vaqti (viloyat juftligiga qarab 07:00, 08:30, 10:00, 14:00)
+    const departHours = [7, 8, 9, 11, 14];
+    const hIdx = (fR.length + tR.length) % departHours.length;
+    const depH = departHours[hIdx];
+    const depM = 0;
+
+    const depTotalMin = depH * 60 + depM;
+    const arrTotalMin = depTotalMin + totalMinutes;
+    const arrH = Math.floor(arrTotalMin / 60) % 24;
+    const arrM = arrTotalMin % 60;
+
+    const pad = n => String(n).padStart(2, "0");
+    const departTime = `${pad(depH)}:${pad(depM)}`;
+    const arriveTime = `${pad(arrH)}:${pad(arrM)}`;
+    const durationText = `${hours} soat ${mins} daq`;
+
+    // Standart va Lyuks (+35%) narxlar
+    const stdPrice = Math.max(45000, Math.round((dist * 310) / 5000) * 5000);
+    const vipPrice = Math.round(stdPrice * 1.35);
+
+    return {
+      fromFull: `${fR} (${fD})`,
+      toFull: `${tR} (${tD})`,
+      dist,
+      departTime,
+      arriveTime,
+      durationText,
+      stdPrice,
+      vipPrice
+    };
   }
 
   function searchRoute() {
-    const f = document.getElementById("fromSelect").value;
-    const t = document.getElementById("toSelect").value;
-    if (f === t) {
-      alert("Jo'nash va borish hududi bir xil bo'lishi mumkin emas! Boshqa viloyat tanlang.");
+    const fR = document.getElementById("fromRegion").value;
+    const fD = document.getElementById("fromDistrict").value;
+    const tR = document.getElementById("toRegion").value;
+    const tD = document.getElementById("toDistrict").value;
+
+    if (fR === tR && fD === tD) {
+      alert("Jo'nash va borish manzili bir xil bo'lishi mumkin emas!");
       return;
     }
 
     selectedSeats = [];
     const key = getRouteKey();
 
-    // Agar bu reys birinchi marta ochilayotgan bo'lsa, namuna uchun 4 ta joyni band qilib qo'yamiz
     if (!bookingsDB[key]) {
+      // Namuna tariqasida band joylarda faqat "Erkak" yoki "Ayol" ko'rsatiladi
       bookingsDB[key] = {
-        2: "Sardor K.",
-        6: "Madina R.",
-        13: "Javohir T.",
-        21: "Dilnoza A."
+        1: "Erkak",
+        6: "Ayol",
+        14: "Erkak",
+        22: "Ayol"
       };
       saveDB();
     }
 
-    const { fromName, toName, dist, price } = getRouteMetrics();
+    const info = getRouteDetails();
     const bookedCount = Object.keys(bookingsDB[key]).length;
 
-    document.getElementById("bannerTitle").textContent = `${fromName} ➔ ${toName}`;
-    document.getElementById("bannerDist").textContent = `${dist} km`;
+    document.getElementById("bannerTitle").textContent = `${info.fromFull} ➔ ${info.toFull}`;
+    document.getElementById("bannerDepart").textContent = info.departTime;
+    document.getElementById("bannerArrive").textContent = info.arriveTime;
+    document.getElementById("bannerDuration").textContent = info.durationText;
+    document.getElementById("bannerDist").textContent = `${info.dist} km`;
     document.getElementById("bannerFree").textContent = `${TOTAL_SEATS - bookedCount} / ${TOTAL_SEATS}`;
-    document.getElementById("bannerPrice").textContent = `${price.toLocaleString()} so'm`;
+    document.getElementById("bannerStdPrice").textContent = `${info.stdPrice.toLocaleString()} so'm`;
+    document.getElementById("bannerVipPrice").textContent = `${info.vipPrice.toLocaleString()} so'm`;
 
     renderSeats();
     updateOrderSummary();
   }
 
   function renderSeats() {
-    const container = document.getElementById("seatsContainer");
-    container.innerHTML = "";
+    const vipGrid = document.getElementById("vipSeatsGrid");
+    const stdGrid = document.getElementById("stdSeatsGrid");
+    vipGrid.innerHTML = "";
+    stdGrid.innerHTML = "";
+
     const key = getRouteKey();
     const bookedMap = bookingsDB[key] || {};
 
     for (let i = 1; i <= TOTAL_SEATS; i++) {
-      // Har 2 ta o'rindiqdan keyin o'rtada yo'lak qoldiramiz
       if ((i - 1) % 4 === 2) {
-        container.appendChild(document.createElement("div"));
+        const spacer = document.createElement("div");
+        if (i <= VIP_COUNT) vipGrid.appendChild(spacer);
+        else stdGrid.appendChild(spacer);
       }
 
-      const seatBtn = document.createElement("div");
-      const owner = bookedMap[i];
+      const isVip = i <= VIP_COUNT;
+      const genderLabel = bookedMap[i]; // "Erkak" yoki "Ayol"
       const isSelected = selectedSeats.includes(i);
 
-      seatBtn.className = "seat" + (owner ? " booked" : "") + (isSelected ? " selected" : "");
-      seatBtn.innerHTML = `<span>${i}</span><small>${owner ? owner : "bo'sh"}</small>`;
+      const btn = document.createElement("div");
+      btn.className = "seat" + (isVip ? " vip" : "") + (genderLabel ? " booked" : "") + (isSelected ? " selected" : "");
+      btn.innerHTML = `<span>${i}</span><small>${genderLabel ? genderLabel : (isVip ? "Lyuks" : "bo'sh")}</small>`;
 
-      seatBtn.onclick = () => {
-        if (owner) {
-          if (confirm(`${i}-o'rindiq (${owner}) band qilingan. Bronni bekor qilasizmi?`)) {
+      btn.onclick = () => {
+        if (genderLabel) {
+          if (confirm(`${i}-o'rindiq (${genderLabel}) band qilingan. Bronni bekor qilasizmi?`)) {
             delete bookingsDB[key][i];
             saveDB();
             searchRoute();
@@ -668,7 +965,7 @@
           selectedSeats = selectedSeats.filter(s => s !== i);
         } else {
           if (selectedSeats.length >= 5) {
-            alert("Bir martada ko'pi bilan 5 ta chipta sotib olish mumkin!");
+            alert("Bir martada ko'pi bilan 5 ta o'rindiq tanlash mumkin!");
             return;
           }
           selectedSeats.push(i);
@@ -678,32 +975,73 @@
         updateOrderSummary();
       };
 
-      container.appendChild(seatBtn);
+      if (isVip) vipGrid.appendChild(btn);
+      else stdGrid.appendChild(btn);
     }
+  }
+
+  function setGender(g) {
+    selectedGender = g;
+    document.getElementById("btnMale").className = "gender-btn" + (g === "Erkak" ? " active-male" : "");
+    document.getElementById("btnFemale").className = "gender-btn" + (g === "Ayol" ? " active-female" : "");
+  }
+
+  function calculateTotals() {
+    const info = getRouteDetails();
+    let baseTicketsCost = 0;
+
+    selectedSeats.forEach(seatNum => {
+      baseTicketsCost += (seatNum <= VIP_COUNT) ? info.vipPrice : info.stdPrice;
+    });
+
+    const kgVal = Math.max(0, parseFloat(document.getElementById("luggageKg").value) || 0);
+    const extraKg = Math.max(0, kgVal - LUGGAGE_LIMIT_KG);
+
+    // Har 1 ortiqcha kg uchun tanlangan chiptalar narxining 10% i
+    const luggageCost = Math.round(baseTicketsCost * EXTRA_KG_RATE * extraKg);
+    const totalCost = baseTicketsCost + luggageCost;
+
+    return { baseTicketsCost, kgVal, extraKg, luggageCost, totalCost };
   }
 
   function updateOrderSummary() {
     const chips = document.getElementById("selectedChips");
-    const { price } = getRouteMetrics();
+    const info = getRouteDetails();
 
     if (selectedSeats.length === 0) {
       chips.innerHTML = `<span style="color:var(--muted); font-size:13px;">Avtobus sxemasidan joy tanlang...</span>`;
     } else {
-      chips.innerHTML = selectedSeats.map(s => `<span class="chip">💺 ${s}-joy</span>`).join("");
+      chips.innerHTML = selectedSeats.map(s => {
+        const isVip = s <= VIP_COUNT;
+        const p = isVip ? info.vipPrice : info.stdPrice;
+        return `<span class="chip ${isVip ? 'vip-chip' : ''}">${isVip ? '👑' : '💺'} ${s}-joy (${p.toLocaleString()})</span>`;
+      }).join("");
     }
 
-    document.getElementById("sumCount").textContent = `${selectedSeats.length} ta`;
-    document.getElementById("sumTotal").textContent = `${(selectedSeats.length * price).toLocaleString()} so'm`;
+    const { baseTicketsCost, kgVal, extraKg, luggageCost, totalCost } = calculateTotals();
+
+    document.getElementById("sumSeatCount").textContent = selectedSeats.length;
+    document.getElementById("sumSeatsCost").textContent = `${baseTicketsCost.toLocaleString()} so'm`;
+    document.getElementById("sumExtraKg").textContent = extraKg;
+    document.getElementById("sumLuggageCost").textContent = `${luggageCost.toLocaleString()} so'm`;
+    document.getElementById("sumTotal").textContent = `${totalCost.toLocaleString()} so'm`;
+
+    const lInfo = document.getElementById("luggageInfo");
+    if (kgVal <= LUGGAGE_LIMIT_KG) {
+      lInfo.innerHTML = `Jami yuk: <b>${kgVal} kg</b> (10 kg gacha bepul). Qo'shimcha to'lov yo'q.`;
+    } else {
+      lInfo.innerHTML = `Limitdan <b>${extraKg} kg</b> oshdi! Har 1 kg uchun chipta narxining 10% idan qo'shimcha <b>${luggageCost.toLocaleString()} so'm</b> hisoblandi.`;
+    }
   }
 
-  // Kartalar bilan ishlash
+  // Kartalar
   function renderCards() {
     const list = document.getElementById("cardsList");
     list.innerHTML = myCards.map((c, idx) => `
       <div class="pay-card ${idx === activeCardIndex ? 'active' : ''}" onclick="activeCardIndex=${idx}; renderCards();">
         <div>
           <div style="font-weight:700; font-size:14px;">${c.num}</div>
-          <div style="font-size:11px; color:var(--muted);">Amal qilish: ${c.exp}</div>
+          <div style="font-size:11px; color:var(--muted);">Muddati: ${c.exp}</div>
         </div>
         <span class="card-type ${c.type === 'HUMO' ? 'humo' : ''}">${c.type}</span>
       </div>
@@ -724,13 +1062,13 @@
     const raw = document.getElementById("newCardNumber").value.replace(/\s/g, "");
     const exp = document.getElementById("newCardExpiry").value.trim();
     if (raw.length < 16 || exp.length < 4) {
-      alert("Karta raqami (16 ta raqam) va amal qilish muddatini to'liq kiriting!");
+      alert("16 xonali karta raqami va muddatini kiriting!");
       return;
     }
     const type = raw.startsWith("9860") ? "HUMO" : (raw.startsWith("8600") ? "UZCARD" : "VISA/MC");
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbus_v2_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbus_v3_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNumber").value = "";
     document.getElementById("newCardExpiry").value = "";
@@ -738,23 +1076,21 @@
     renderCards();
   }
 
-  // To'lov jarayoni
+  // To'lov va chipta yaratish
   function startPayment() {
     if (selectedSeats.length === 0) {
-      alert("Avval avtobusdan kamida 1 ta bo'sh o'rindiq tanlang!");
+      alert("Avval avtobusdan kamida 1 ta o'rindiq tanlang!");
       return;
     }
-    const name = document.getElementById("passengerName").value.trim();
     const phone = document.getElementById("passengerPhone").value.trim();
-    if (!name || !phone) {
-      alert("Yo'lovchi ism-familiyasi va telefon raqamini kiriting!");
+    if (!phone) {
+      alert("Telefon raqamingizni kiriting!");
       return;
     }
 
-    const { price } = getRouteMetrics();
-    const total = (selectedSeats.length * price).toLocaleString();
+    const { totalCost } = calculateTotals();
     document.getElementById("smsDesc").innerHTML =
-      `<b>${myCards[activeCardIndex].num}</b> kartasidan <b>${total} so'm</b> yechish uchun SMS-kodni kiriting (Demo kod: <b>1111</b>).`;
+      `<b>${myCards[activeCardIndex].num}</b> kartasidan <b>${totalCost.toLocaleString()} so'm</b> yechish uchun SMS-kodni kiriting (Demo kod: <b>1111</b>).`;
     document.getElementById("smsCodeInput").value = "";
     document.getElementById("smsModal").style.display = "flex";
   }
@@ -762,31 +1098,41 @@
   function confirmPayment() {
     const code = document.getElementById("smsCodeInput").value.trim();
     if (code !== "1111") {
-      alert("Noto'g'ri SMS kod! Tasdiqlash uchun 1111 kiriting.");
+      alert("Noto'g'ri SMS kod! 1111 kiriting.");
       return;
     }
 
     const key = getRouteKey();
-    const name = document.getElementById("passengerName").value.trim();
     const phone = document.getElementById("passengerPhone").value.trim();
     const date = document.getElementById("dateInput").value;
-    const { fromName, toName, price } = getRouteMetrics();
+    const info = getRouteDetails();
+    const { kgVal, extraKg, luggageCost, totalCost } = calculateTotals();
 
-    selectedSeats.forEach(seatNum => {
-      bookingsDB[key][seatNum] = name;
+    selectedSeats.forEach((seatNum, idx) => {
+      // Jadvalda faqat "Erkak" yoki "Ayol" saqlanadi
+      bookingsDB[key][seatNum] = selectedGender;
+
+      const seatPrice = (seatNum <= VIP_COUNT) ? info.vipPrice : info.stdPrice;
+      const ticketLuggageExtra = (idx === 0) ? luggageCost : 0;
+
       myTickets.unshift({
         id: "UZ-" + Math.floor(100000 + Math.random() * 900000),
-        route: `${fromName} ➔ ${toName}`,
+        route: `${info.fromFull} ➔ ${info.toFull}`,
+        depart: info.departTime,
+        arrive: info.arriveTime,
         date,
         seat: seatNum,
-        passenger: name,
+        tier: seatNum <= VIP_COUNT ? "Lyuks (VIP)" : "Standart",
+        gender: selectedGender,
         phone,
-        price
+        luggageKg: idx === 0 ? kgVal : 0,
+        extraKg: idx === 0 ? extraKg : 0,
+        paid: seatPrice + ticketLuggageExtra
       });
     });
 
     saveDB();
-    localStorage.setItem("uzbus_v2_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbus_v3_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCounter();
     searchRoute();
@@ -796,19 +1142,20 @@
   function openTicketsModal() {
     const container = document.getElementById("ticketsListContainer");
     if (myTickets.length === 0) {
-      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">Hozircha xarid qilingan chiptalar yo'q.</p>`;
+      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">Hozircha chiptalar yo'q.</p>`;
     } else {
       container.innerHTML = myTickets.map(t => `
         <div class="ticket-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
             <div>
-              <div style="font-size:11px; color:#38bdf8; font-weight:700;">CHIPTA #${t.id}</div>
-              <div style="font-weight:700; font-size:15px; margin:4px 0;">${t.route}</div>
-              <div style="font-size:12px; color:var(--muted);">Sana: <b>${t.date}</b> · O'rindiq: <b style="color:#34d399;">${t.seat}-joy</b></div>
-              <div style="font-size:12px; color:var(--muted);">Yo'lovchi: <b>${t.passenger}</b></div>
-              <div style="font-size:13px; color:#34d399; font-weight:700; margin-top:6px;">To'langan: ${t.price.toLocaleString()} so'm</div>
+              <div style="font-size:11px; color:#38bdf8; font-weight:700;">CHIPTA #${t.id} · ${t.tier}</div>
+              <div style="font-weight:700; font-size:14px; margin:4px 0;">${t.route}</div>
+              <div style="font-size:12px; color:var(--muted);">Sana: <b>${t.date}</b> · Ketish: <b>${t.depart}</b> ➔ Borish: <b>${t.arrive}</b></div>
+              <div style="font-size:12px; color:var(--muted);">Joy: <b style="color:#34d399;">${t.seat}-o'rindiq</b> · Yo'lovchi: <b>${t.gender}</b></div>
+              <div style="font-size:12px; color:var(--muted);">Yuk: <b>${t.luggageKg} kg</b> (ortiqcha: <b>${t.extraKg} kg</b>)</div>
+              <div style="font-size:13px; color:#34d399; font-weight:700; margin-top:6px;">To'langan: ${t.paid.toLocaleString()} so'm</div>
             </div>
-            <div class="qr-mock" title="QR-kod"></div>
+            <div class="qr-mock"></div>
           </div>
         </div>
       `).join("");
@@ -821,7 +1168,7 @@
   }
 
   function saveDB() {
-    localStorage.setItem("uzbus_v2_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbus_v3_bookings", JSON.stringify(bookingsDB));
   }
 
   function updateTicketCounter() {
