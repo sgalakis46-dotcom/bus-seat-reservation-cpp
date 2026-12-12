@@ -107,7 +107,7 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
 
-    /* HERO BANNER WITH REAL PHOTO CAROUSEL OF UZBEKISTAN */
+    /* HERO BANNER WITH OFFLINE-SAFE ARCHITECTURAL ART CAROUSEL */
     .hero-section {
       background: linear-gradient(135deg, #0066e6 0%, #0052cc 100%);
       color: #fff; padding: 28px 20px 80px;
@@ -136,26 +136,27 @@
       inset: 0;
       opacity: 0;
       visibility: hidden;
-      transform: scale(1.04);
-      transition: opacity 0.65s ease, transform 0.85s ease, visibility 0.65s;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.45s ease, transform 0.65s ease, visibility 0.45s;
     }
     .dest-slide.active {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
       transform: scale(1);
       z-index: 2;
     }
-    .dest-slide img {
+    .dest-slide svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
     }
     .dest-caption {
       position: absolute;
       inset: auto 0 0 0;
-      padding: 36px 15px 11px;
-      background: linear-gradient(to top, rgba(4, 10, 24, 0.94) 0%, rgba(4, 10, 24, 0.55) 55%, rgba(4, 10, 24, 0) 100%);
+      padding: 34px 15px 11px;
+      background: linear-gradient(to top, rgba(4, 10, 24, 0.94) 0%, rgba(4, 10, 24, 0.55) 60%, rgba(4, 10, 24, 0) 100%);
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -167,7 +168,7 @@
       font-size: 14.5px;
       font-weight: 800;
       color: #ffffff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.75);
     }
     .dest-caption span {
       display: block;
@@ -306,15 +307,16 @@
     .seats-matrix {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(13, 1fr);
-      grid-template-rows: repeat(5, 46px);
+      grid-template-columns: repeat(13, 44px);
+      grid-template-rows: repeat(5, 44px);
       gap: 9px 7px;
       align-items: center;
       justify-items: center;
+      justify-content: space-between;
     }
     .aisle-space {
-      width: 100%;
-      height: 100%;
+      width: 44px;
+      height: 44px;
     }
 
     .driver-cockpit {
@@ -356,9 +358,9 @@
     /* REALISTIC ARMCHAIR SEAT BUTTON */
     .armchair-seat {
       position: relative;
-      width: 44px;
-      height: 40px;
-      border-radius: 9px 13px 13px 9px;
+      width: 42px;
+      height: 38px;
+      border-radius: 8px 12px 12px 8px;
       border: none;
       background: var(--seat-free);
       color: #ffffff;
@@ -375,7 +377,7 @@
     .armchair-seat::after {
       content: "";
       position: absolute;
-      left: 4px;
+      left: 3px;
       width: 24px;
       height: 4px;
       border-radius: 3px;
@@ -644,11 +646,42 @@
   <main class="page-view active" id="view-home">
     <section class="hero-section">
       <div class="hero-grid">
-        <!-- REAL PHOTO CAROUSEL OF UZBEKISTAN HISTORICAL MONUMENTS (Registan, Poi Kalon, Shah-i-Zinda, Khiva) -->
+        <!-- OFFLINE-SAFE ARCHITECTURAL CAROUSEL OF UZBEKISTAN MONUMENTS -->
         <div class="dest-carousel" id="destCarousel" onclick="nextDestinationSlide()" title="Keyingi shahar rasmi">
-          <!-- 1. Samarqand - Registon maydoni (Kechki ko'rinish) -->
+          <!-- 1. Samarqand - Registon maydoni -->
           <div class="dest-slide active">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Registan_square_Samarkand.jpg/800px-Registan_square_Samarkand.jpg" alt="Samarqand Registon" loading="eager">
+            <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0369a1"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fde68a"/>
+                </linearGradient>
+                <linearGradient id="madrasa1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f5d098"/><stop offset="100%" stop-color="#c68b3c"/>
+                </linearGradient>
+                <linearGradient id="domeBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#sky1)"/>
+              <circle cx="302" cy="36" r="18" fill="#fef9c3" opacity="0.9"/>
+              <!-- Left Madrasah -->
+              <rect x="18" y="64" width="90" height="92" fill="url(#madrasa1)" stroke="#92400e" stroke-width="1"/>
+              <path d="M36 156 V94 Q63 72 90 94 V156 Z" fill="#0284c7"/>
+              <path d="M44 156 V100 Q63 84 82 100 V156 Z" fill="#1e3a8a"/>
+              <rect x="12" y="42" width="9" height="114" fill="#d97706"/><circle cx="16.5" cy="39" r="5" fill="url(#domeBlue)"/>
+              <rect x="105" y="42" width="9" height="114" fill="#d97706"/><circle cx="109.5" cy="39" r="5" fill="url(#domeBlue)"/>
+              <!-- Center Dome Mosque -->
+              <rect x="126" y="72" width="108" height="84" fill="url(#madrasa1)" stroke="#92400e" stroke-width="1"/>
+              <path d="M150 72 C150 40 210 40 210 72 Z" fill="url(#domeBlue)" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M154 156 V98 Q180 78 206 98 V156 Z" fill="#1d4ed8"/>
+              <!-- Right Madrasah -->
+              <rect x="252" y="64" width="90" height="92" fill="url(#madrasa1)" stroke="#92400e" stroke-width="1"/>
+              <path d="M270 156 V94 Q297 72 324 94 V156 Z" fill="#0284c7"/>
+              <path d="M278 156 V100 Q297 84 316 100 V156 Z" fill="#1e3a8a"/>
+              <rect x="246" y="42" width="9" height="114" fill="#d97706"/><circle cx="250.5" cy="39" r="5" fill="url(#domeBlue)"/>
+              <rect x="339" y="42" width="9" height="114" fill="#d97706"/><circle cx="343.5" cy="39" r="5" fill="url(#domeBlue)"/>
+              <rect y="154" width="360" height="36" fill="#cbd5e1"/>
+            </svg>
             <div class="dest-caption">
               <div>
                 <strong data-slide-title="0">Samarqand · Registon maydoni</strong>
@@ -662,7 +695,24 @@
 
           <!-- 2. Buxoro - Poi Kalon majmuasi -->
           <div class="dest-slide">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Poi_Kalyan_Ensemble_Bukhara_Uzbekistan.jpg/800px-Poi_Kalyan_Ensemble_Bukhara_Uzbekistan.jpg" alt="Buxoro Poi Kalon" loading="eager">
+            <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e3a8a"/><stop offset="55%" stop-color="#ea580c"/><stop offset="100%" stop-color="#fcd34d"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#sky2)"/>
+              <polygon points="84,18 102,18 108,156 78,156" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <rect x="82" y="12" width="22" height="9" rx="2" fill="#0284c7"/>
+              <line x1="81" y1="48" x2="105" y2="48" stroke="#0284c7" stroke-width="3.2"/>
+              <line x1="80" y1="82" x2="106" y2="82" stroke="#0284c7" stroke-width="3.2"/>
+              <line x1="79" y1="116" x2="107" y2="116" stroke="#0284c7" stroke-width="3.2"/>
+              <rect x="135" y="80" width="205" height="76" fill="#e5c08b"/>
+              <path d="M154 80 C154 44 202 44 202 80 Z" fill="#0284c7"/>
+              <path d="M262 80 C262 44 310 44 310 80 Z" fill="#0284c7"/>
+              <path d="M208 156 V92 Q235 72 262 92 V156 Z" fill="#1e40af"/>
+              <rect y="154" width="360" height="36" fill="#b45309"/>
+            </svg>
             <div class="dest-caption">
               <div>
                 <strong data-slide-title="1">Buxoro · Poi Kalon majmuasi</strong>
@@ -674,13 +724,29 @@
             </div>
           </div>
 
-          <!-- 3. Samarqand - Shohi Zinda -->
+          <!-- 3. Xiva - Ichan-Qal'a & Kalta Minor -->
           <div class="dest-slide">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Shah-i-Zinda%2C_Samarkand%2C_Uzbekistan.jpg/800px-Shah-i-Zinda%2C_Samarkand%2C_Uzbekistan.jpg" alt="Samarqand Shohi Zinda" loading="eager">
+            <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#7dd3fc"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#sky3)"/>
+              <path d="M12 156 V100 L38 92 L64 100 L90 92 L116 100 V156 Z" fill="#d97706"/>
+              <polygon points="150,44 204,44 214,156 140,156" fill="#06b6d4" stroke="#0e7490" stroke-width="2"/>
+              <rect x="148" y="58" width="58" height="8" fill="#1d4ed8"/>
+              <rect x="146" y="82" width="62" height="8" fill="#f59e0b"/>
+              <rect x="144" y="106" width="66" height="8" fill="#1d4ed8"/>
+              <rect x="142" y="130" width="70" height="8" fill="#f59e0b"/>
+              <rect x="232" y="84" width="112" height="72" fill="#eab308"/>
+              <path d="M262 156 V102 Q288 84 314 102 V156 Z" fill="#0284c7"/>
+              <rect y="154" width="360" height="36" fill="#fde68a"/>
+            </svg>
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="2">Samarqand · Shohi Zinda</strong>
-                <span data-slide-sub="2">Moviy gumbazlar diyori</span>
+                <strong data-slide-title="2">Xiva · Ichan-Qal'a & Kalta Minor</strong>
+                <span data-slide-sub="2">Ochiq osmon ostidagi muzey-shahar</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span>
@@ -688,13 +754,28 @@
             </div>
           </div>
 
-          <!-- 4. Xiva - Ichan-Qal'a & Kalta Minor -->
+          <!-- 4. Samarqand - Shohi Zinda -->
           <div class="dest-slide">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Kalta_Minor_Minaret_Khiva_Uzbekistan.jpg/800px-Kalta_Minor_Minaret_Khiva_Uzbekistan.jpg" alt="Xiva Kalta Minor" loading="eager">
+            <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#sky4)"/>
+              <rect x="34" y="80" width="84" height="76" fill="#0369a1"/>
+              <path d="M48 80 C48 46 104 46 104 80 Z" fill="#38bdf8"/>
+              <rect x="132" y="64" width="96" height="92" fill="#1d4ed8"/>
+              <path d="M148 64 C148 26 212 26 212 64 Z" fill="#7dd3fc"/>
+              <rect x="242" y="82" width="84" height="74" fill="#0369a1"/>
+              <path d="M256 82 C256 50 312 50 312 82 Z" fill="#38bdf8"/>
+              <polygon points="154,156 206,156 195,114 165,114" fill="#e2e8f0"/>
+              <rect y="154" width="360" height="36" fill="#0f172a"/>
+            </svg>
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="3">Xiva · Ichan-Qal'a & Kalta Minor</strong>
-                <span data-slide-sub="3">Ochiq osmon ostidagi muzey-shahar</span>
+                <strong data-slide-title="3">Samarqand · Shohi Zinda</strong>
+                <span data-slide-sub="3">Moviy gumbazlar diyori</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span>
@@ -702,13 +783,25 @@
             </div>
           </div>
 
-          <!-- 5. Samarqand - Registon quyosh botishi -->
+          <!-- 5. Shahrisabz - Oqsaroy saroyi -->
           <div class="dest-slide">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Registan%2C_Samarkand_at_dusk.jpg/800px-Registan%2C_Samarkand_at_dusk.jpg" alt="Samarqand quyosh botishi" loading="eager">
+            <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#7dd3fc"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#sky5)"/>
+              <path d="M0 128 Q90 82 180 118 T360 92 V190 H0 Z" fill="#2563eb" opacity="0.4"/>
+              <rect x="96" y="26" width="48" height="130" fill="#1d4ed8" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="216" y="26" width="48" height="130" fill="#1d4ed8" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M144 68 Q180 42 216 68 L216 86 Q180 60 144 86 Z" fill="#0284c7"/>
+              <rect y="154" width="360" height="36" fill="#16a34a"/>
+            </svg>
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="4">Samarqand · Oqshom manzarasi</strong>
-                <span data-slide-sub="4">Toshkent ➔ Samarqand ekspress reyslari</span>
+                <strong data-slide-title="4">Shahrisabz · Oqsaroy saroyi</strong>
+                <span data-slide-sub="4">Qashqadaryo yo'nalishi</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span>
@@ -1138,9 +1231,9 @@
       slides: [
         { title: "Samarqand · Registon maydoni", sub: "O'zbekistonning yuragi · Har kunlik reyslar" },
         { title: "Buxoro · Poi Kalon majmuasi", sub: "Qadimiy Buxoro sayohati" },
-        { title: "Samarqand · Shohi Zinda", sub: "Moviy gumbazlar diyori" },
         { title: "Xiva · Ichan-Qal'a & Kalta Minor", sub: "Ochiq osmon ostidagi muzey-shahar" },
-        { title: "Samarqand · Oqshom manzarasi", sub: "Toshkent ➔ Samarqand ekspress reyslari" }
+        { title: "Samarqand · Shohi Zinda", sub: "Moviy gumbazlar diyori" },
+        { title: "Shahrisabz · Oqsaroy saroyi", sub: "Qashqadaryo yo'nalishi" }
       ]
     },
     ru: {
@@ -1207,9 +1300,9 @@
       slides: [
         { title: "Самарканд · Площадь Регистан", sub: "Сердце Узбекистана · Ежедневные рейсы" },
         { title: "Бухара · Комплекс Пои-Калян", sub: "Путешествие в древнюю Бухару" },
-        { title: "Самарканд · Шахи-Зинда", sub: "Край бирюзовых куполов" },
         { title: "Хива · Ичан-Кала и Кальта-Минор", sub: "Город-музей под открытым небом" },
-        { title: "Самарканд · Вечерний вид", sub: "Экспресс-рейсы Ташкент ➔ Самарканд" }
+        { title: "Самарканд · Шахи-Зинда", sub: "Край бирюзовых куполов" },
+        { title: "Шахрисабз · Дворец Ак-Сарай", sub: "Рейсы в Кашкадарью" }
       ]
     }
   };
@@ -1259,9 +1352,9 @@
   let currentAudio = null;
   let currentSlideIdx = 0;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v13_bookings")) || {};
-  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v13_tickets")) || [];
-  let myCards = JSON.parse(localStorage.getItem("uzbusticket_v13_cards")) || [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v14_bookings")) || {};
+  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v14_tickets")) || [];
+  let myCards = JSON.parse(localStorage.getItem("uzbusticket_v14_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
@@ -1462,7 +1555,7 @@
         24: "Erkak", 25: "Ayol", 27: "Erkak", 29: "Ayol", 31: "Ayol",
         33: "Ayol", 35: "Erkak", 37: "Erkak", 39: "Erkak", 40: "Erkak"
       };
-      localStorage.setItem("uzbusticket_v13_bookings", JSON.stringify(bookingsDB));
+      localStorage.setItem("uzbusticket_v14_bookings", JSON.stringify(bookingsDB));
     }
 
     const busyCount = Object.keys(bookingsDB[info.key]).length;
@@ -1479,7 +1572,6 @@
     updateOrderSummary();
   }
 
-  /* 49 TA O'RINDIQNI CHIZISH VA BOSISH FUNKSIYASI */
   function renderSeatMatrix() {
     const matrix = document.getElementById("busSeatsMatrix");
     if (!matrix) return;
@@ -1584,7 +1676,7 @@
 
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbusticket_v13_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbusticket_v14_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNum").value = "";
     document.getElementById("newCardExp").value = "";
@@ -1635,8 +1727,8 @@
       });
     });
 
-    localStorage.setItem("uzbusticket_v13_bookings", JSON.stringify(bookingsDB));
-    localStorage.setItem("uzbusticket_v13_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbusticket_v14_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbusticket_v14_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCount();
     searchRoute();
@@ -1670,7 +1762,6 @@
     }
   }
 
-  /* GUARANTEED VISIBLE VECTOR PDF DOWNLOAD USING JSPDF + HIGH-RES CANVAS */
   function downloadTicketPdf(index) {
     const t = myTickets[index];
     if (!t) return;
@@ -1697,33 +1788,13 @@
     ctx.roundRect(44, 90, 260, 340, 24);
     ctx.fill();
 
-    ctx.fillStyle = "#1e3a5f";
-    ctx.fillRect(62, 112, 224, 150);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.5;
-    for (let gx = 90; gx < 280; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 112); ctx.lineTo(gx, 262); ctx.stroke(); }
-    for (let gy = 140; gy < 260; gy += 30) { ctx.beginPath(); ctx.moveTo(62, gy); ctx.lineTo(286, gy); ctx.stroke(); }
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(62, 246, 224, 34);
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.roundRect(72, 165, 200, 82, 16);
     ctx.fill();
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(82, 178, 145, 26);
-    ctx.beginPath();
-    ctx.moveTo(232, 172);
-    ctx.lineTo(266, 178);
-    ctx.lineTo(268, 226);
-    ctx.lineTo(232, 226);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#0f172a";
     ctx.beginPath(); ctx.arc(115, 248, 14, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(232, 248, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#cbd5e1";
-    ctx.beginPath(); ctx.arc(115, 248, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(232, 248, 6, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = "#7dd3fc";
     ctx.font = "bold 17px Arial";
@@ -1742,9 +1813,6 @@
     ctx.font = "bold 30px Arial";
     const routeClean = t.route.replace("➔", "->");
     ctx.fillText(routeClean.slice(0, 36), 340, 148);
-    if (routeClean.length > 36) {
-      ctx.fillText(routeClean.slice(36, 72), 340, 186);
-    }
 
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "22px Arial";
@@ -1756,10 +1824,6 @@
     ctx.font = "bold 34px Arial";
     ctx.fillText(`To'landi: ${Number(t.paid).toLocaleString()} so'm`, 340, 405);
 
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "16px Arial";
-    ctx.fillText("Aloqa markazi: + (998) 77 888 77 77  |  uzbusticket.uz", 340, 475);
-
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.roundRect(875, 85, 270, 375, 24);
@@ -1767,33 +1831,18 @@
 
     const qrContainer = document.getElementById(`qr_real_${index}`);
     const qrCanvas = qrContainer ? qrContainer.querySelector("canvas") : null;
-    const qrImg = qrContainer ? qrContainer.querySelector("img") : null;
-
-    if (qrCanvas) {
-      ctx.drawImage(qrCanvas, 905, 110, 210, 210);
-    } else if (qrImg && qrImg.complete) {
-      ctx.drawImage(qrImg, 905, 110, 210, 210);
-    }
+    if (qrCanvas) ctx.drawImage(qrCanvas, 905, 110, 210, 210);
 
     ctx.fillStyle = "#0f172a";
     ctx.textAlign = "center";
     ctx.font = "bold 22px Arial";
     ctx.fillText(t.id, 1010, 365);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 15px Arial";
-    ctx.fillText("TELEFONDAN SKANERLANG", 1010, 400);
 
     if (window.jspdf && window.jspdf.jsPDF) {
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-      const imgData = canvas.toDataURL("image/png");
-      pdf.addImage(imgData, "PNG", 12, 35, 273, 127);
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 12, 35, 273, 127);
       pdf.save(`${t.id}_UzBusTicket.pdf`);
-    } else {
-      const link = document.createElement("a");
-      link.download = `${t.id}_UzBusTicket.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
     }
   }
 
@@ -1805,36 +1854,13 @@
       box.innerHTML = myTickets.map((t, i) => `
         <div class="qr-ticket-wrapper">
           <div class="qr-ticket-card" id="printable_ticket_${i}">
-            <!-- LEFT: Realistic White Coach Bus Illustration -->
             <div class="ticket-bus-side">
               <div class="ticket-bus-photo">
                 <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice">
                   <rect width="240" height="102" fill="#1e3a5f"/>
-                  <g stroke="#60a5fa" stroke-width="1" opacity="0.55">
-                    <line x1="25" y1="0" x2="25" y2="102"/><line x1="55" y1="0" x2="55" y2="102"/>
-                    <line x1="85" y1="0" x2="85" y2="102"/><line x1="115" y1="0" x2="115" y2="102"/>
-                    <line x1="145" y1="0" x2="145" y2="102"/><line x1="175" y1="0" x2="175" y2="102"/>
-                    <line x1="205" y1="0" x2="205" y2="102"/>
-                    <line x1="0" y1="25" x2="240" y2="25"/><line x1="0" y1="50" x2="240" y2="50"/>
-                    <line x1="0" y1="75" x2="240" y2="75"/>
-                  </g>
                   <rect y="98" width="240" height="32" fill="#64748b"/>
-                  <line x1="10" y1="118" x2="230" y2="124" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="12 8"/>
-                  <ellipse cx="122" cy="106" rx="102" ry="7" fill="rgba(15,23,42,0.55)"/>
-                  <path d="M18 48 C18 40 24 37 34 37 H188 C206 37 216 44 219 59 L221 92 C221 98 217 101 210 101 H26 C20 101 18 98 18 92 V48 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
-                  <path d="M104 33 H178 C185 33 190 37 190 37 H98 C98 35 100 33 104 33 Z" fill="#ffffff"/>
+                  <path d="M18 48 C18 40 24 37 34 37 H188 C206 37 216 44 219 59 L221 92 C221 98 217 101 210 101 H26 C20 101 18 98 18 92 V48 Z" fill="#f8fafc"/>
                   <rect x="24" y="45" width="154" height="22" rx="3" fill="#0f172a"/>
-                  <line x1="55" y1="45" x2="55" y2="67" stroke="#334155" stroke-width="1.5"/>
-                  <line x1="88" y1="45" x2="88" y2="67" stroke="#334155" stroke-width="1.5"/>
-                  <line x1="121" y1="45" x2="121" y2="67" stroke="#334155" stroke-width="1.5"/>
-                  <line x1="154" y1="45" x2="154" y2="67" stroke="#334155" stroke-width="1.5"/>
-                  <path d="M184 41 H208 C214 41 217 47 218 59 L219 78 H186 C184 65 182 52 184 41 Z" fill="#090d16"/>
-                  <path d="M214 48 H227 C229 48 230 50 230 53 V64" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
-                  <path d="M182 47 H175 C173 47 172 49 172 52 V63" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
-                  <line x1="65" y1="73" x2="162" y2="73" stroke="#cbd5e1" stroke-width="1"/>
-                  <line x1="95" y1="73" x2="95" y2="99" stroke="#cbd5e1" stroke-width="1"/>
-                  <line x1="128" y1="73" x2="128" y2="99" stroke="#cbd5e1" stroke-width="1"/>
-                  <rect x="206" y="88" width="12" height="4" rx="2" fill="#38bdf8"/>
                   <circle cx="56" cy="100" r="12" fill="#0f172a"/><circle cx="56" cy="100" r="5.5" fill="#cbd5e1"/>
                   <circle cx="176" cy="100" r="12" fill="#0f172a"/><circle cx="176" cy="100" r="5.5" fill="#cbd5e1"/>
                 </svg>
@@ -1843,7 +1869,6 @@
               <div style="font-size:11px; font-weight:800; color:#fff; margin-top:2px;">MAN / YUTONG (49)</div>
             </div>
 
-            <!-- CENTER: Detailed Ticket Info with Passenger Full Name -->
             <div>
               <div style="font-size:12px; font-weight:800; color:#7dd3fc; letter-spacing:0.04em; margin-bottom:6px;">
                 UZBUSTICKET · #${t.id}
@@ -1861,7 +1886,6 @@
               </div>
             </div>
 
-            <!-- RIGHT: Large Real Scannable QR Code -->
             <div class="qr-white-pad">
               <div class="qr-real-target" id="qr_real_${i}"></div>
               <div style="font-size:11px; font-weight:800; color:#0f172a; margin-top:6px;">${t.id}</div>
@@ -1928,7 +1952,6 @@
   function closeModal(id) { document.getElementById(id).style.display = "none"; }
   function updateTicketCount() { document.getElementById("ticketBadgeCount").textContent = myTickets.length; }
 
-  // INITIALIZE ALL COMPONENTS ON LOAD
   loadRegions();
   const today = new Date().toISOString().split("T")[0];
   document.getElementById("dateInput").value = today;
