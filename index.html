@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UzBusTicket — O'zbekiston bo'ylab avtobus chiptalari</title>
+  <!-- Haqiqiy skanerlanuvchi QR-kod va PDF generatsiya kutubxonalari -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg: #eef4fc;
@@ -104,14 +107,14 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
 
-    /* HERO BANNER WITH 3-SECOND DESTINATION CAROUSEL */
+    /* HERO BANNER WITH UZBEKISTAN ANCIENT CITIES CAROUSEL */
     .hero-section {
       background: linear-gradient(135deg, #0066e6 0%, #0052cc 100%);
       color: #fff; padding: 28px 20px 80px;
     }
     .hero-grid {
       max-width: 1280px; margin: 0 auto;
-      display: grid; grid-template-columns: 310px 1fr auto; gap: 26px; align-items: center;
+      display: grid; grid-template-columns: 330px 1fr auto; gap: 26px; align-items: center;
     }
     @media (max-width: 980px) {
       .hero-grid { grid-template-columns: 1fr; text-align: center; justify-items: center; }
@@ -119,11 +122,11 @@
 
     .dest-carousel {
       position: relative;
-      width: 310px;
-      height: 156px;
+      width: 330px;
+      height: 164px;
       border-radius: 22px;
       overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.42);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
       background: #0f172a;
       cursor: pointer;
@@ -132,7 +135,7 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transform: scale(1.05);
+      transform: scale(1.04);
       transition: opacity 0.75s ease, transform 0.9s ease;
     }
     .dest-slide.active {
@@ -148,8 +151,8 @@
     .dest-caption {
       position: absolute;
       inset: auto 0 0 0;
-      padding: 26px 14px 10px;
-      background: linear-gradient(to top, rgba(7, 13, 25, 0.88) 0%, rgba(7, 13, 25, 0) 100%);
+      padding: 28px 14px 10px;
+      background: linear-gradient(to top, rgba(7, 13, 25, 0.9) 0%, rgba(7, 13, 25, 0) 100%);
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -256,7 +259,7 @@
       border-radius: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
 
-    /* REALISTIC ARMCHAIR BUS SEAT LAYOUT */
+    /* REALISTIC ARMCHAIR BUS SEAT LAYOUT + REALISTIC DRIVER CABIN */
     .workspace-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 22px; margin-bottom: 32px; }
     @media (max-width: 1024px) { .workspace-grid { grid-template-columns: 1fr; } }
 
@@ -282,7 +285,7 @@
       display: flex;
       align-items: stretch;
       gap: 14px;
-      min-width: 680px;
+      min-width: 710px;
     }
     .seats-matrix {
       flex: 1;
@@ -292,8 +295,10 @@
       gap: 8px 7px;
       align-items: center;
     }
+
+    /* Realistic Driver Cabin (Screenshot 17 replacement) */
     .driver-cockpit {
-      width: 58px;
+      width: 82px;
       border-left: 2px dashed var(--border);
       padding-left: 12px;
       display: flex;
@@ -301,8 +306,31 @@
       justify-content: space-between;
       align-items: center;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+    }
+    .front-door-box {
+      width: 100%;
+      padding: 5px 4px;
+      border-radius: 8px;
+      background: rgba(0, 102, 230, 0.1);
+      border: 1px solid rgba(0, 102, 230, 0.25);
+      color: var(--primary);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .driver-rig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     }
 
     .armchair-seat {
@@ -353,7 +381,6 @@
     .g-btn.active-male { border-color: var(--seat-male); background: rgba(0,102,230,0.12); color: var(--seat-male); }
     .g-btn.active-female { border-color: #ec4899; background: rgba(236,72,153,0.14); color: #db2777; }
 
-    /* LUGGAGE 10KG BADGE (+1%/KG) */
     .luggage-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -376,6 +403,22 @@
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 99px;
+    }
+
+    /* ADD CARD PANEL */
+    .add-card-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      display: none;
+    }
+    .add-card-row {
+      display: grid;
+      grid-template-columns: 1.6fr 0.8fr auto;
+      gap: 6px;
+      margin-top: 6px;
     }
 
     .summary-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 14px 0; }
@@ -425,20 +468,92 @@
     }
     @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
 
+    /* MODALS & LARGE REALISTIC TICKET CARD (SCREENSHOT 15) */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px);
       display: none; justify-content: center; align-items: center; z-index: 120; padding: 16px;
     }
     .modal-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
-      max-width: 660px; width: 100%; padding: 24px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 26px;
+      max-width: 780px; width: 100%; padding: 26px; max-height: 90vh; overflow-y: auto;
+    }
+    .qr-ticket-wrapper {
+      margin-bottom: 22px;
     }
     .qr-ticket-card {
-      border-radius: 20px; background: linear-gradient(135deg, #0b1736, #13295c); color: #fff;
-      padding: 20px; margin-bottom: 16px; border: 1.5px solid #38bdf8;
-      display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #06122e 0%, #0d214f 60%, #123273 100%);
+      color: #fff;
+      padding: 24px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 16px 36px rgba(6, 18, 46, 0.35);
+      display: grid;
+      grid-template-columns: 124px 1fr auto;
+      gap: 20px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
     }
-    .qr-white-pad { background: #fff; padding: 9px; border-radius: 14px; text-align: center; }
+    @media (max-width: 720px) {
+      .qr-ticket-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    .ticket-bus-side {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .ticket-bus-side span {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+    .qr-white-pad {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .qr-real-target {
+      width: 146px;
+      height: 146px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .qr-real-target img, .qr-real-target canvas {
+      width: 146px !important;
+      height: 146px !important;
+      display: block;
+    }
+    .ticket-actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-pdf {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-pdf:hover { background: #059669; }
   </style>
 </head>
 <body>
@@ -506,14 +621,15 @@
   <main class="page-view active" id="view-home">
     <section class="hero-section">
       <div class="hero-grid">
-        <!-- 3-Second Auto-Switching Destination Gallery -->
-        <div class="dest-carousel" id="destCarousel" onclick="nextDestinationSlide()" title="Keyingi manzilni ko'rish">
+        <!-- ONLY UZBEKISTAN HISTORICAL PLACES CAROUSEL (3s Auto-Switch) -->
+        <div class="dest-carousel" id="destCarousel" onclick="nextDestinationSlide()">
+          <!-- 1. Samarqand - Registon -->
           <div class="dest-slide active">
-            <img src="https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=700&q=80" alt="Samarqand Registon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Registan_Square%2C_Samarkand%2C_Uzbekistan.jpg/800px-Registan_Square%2C_Samarkand%2C_Uzbekistan.jpg" alt="Samarqand Registon">
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="0">Samarqand · Registon</strong>
-                <span data-slide-sub="0">Har kuni 08:00 va 14:00 reyslar</span>
+                <strong data-slide-title="0">Samarqand · Registon maydoni</strong>
+                <span data-slide-sub="0">O'zbekistonning yuragi · Har kunlik reyslar</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span>
@@ -521,12 +637,13 @@
             </div>
           </div>
 
+          <!-- 2. Buxoro - Poi Kalon -->
           <div class="dest-slide">
-            <img src="https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=700&q=80" alt="Buxoro Poi Kalon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Po-i-Kalyan_ensemble%2C_Bukhara%2C_Uzbekistan.jpg/800px-Po-i-Kalyan_ensemble%2C_Bukhara%2C_Uzbekistan.jpg" alt="Buxoro Poi Kalon">
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="1">Buxoro · Poi Kalon</strong>
-                <span data-slide-sub="1">Qulay YUTONG laynerlari</span>
+                <strong data-slide-title="1">Buxoro · Poi Kalon majmuasi</strong>
+                <span data-slide-sub="1">Qadimiy Buxoro sayohati</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span>
@@ -534,12 +651,13 @@
             </div>
           </div>
 
+          <!-- 3. Xiva - Ichan-Qal'a -->
           <div class="dest-slide">
-            <img src="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=700&q=80" alt="Xiva Ichan Qal'a">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Kalta_Minor_Minaret%2C_Khiva%2C_Uzbekistan.jpg/800px-Kalta_Minor_Minaret%2C_Khiva%2C_Uzbekistan.jpg" alt="Xiva Ichan-Qal'a">
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="2">Xiva · Ichan-Qal'a</strong>
-                <span data-slide-sub="2">Qadimiy Xorazm sayohati</span>
+                <strong data-slide-title="2">Xiva · Ichan-Qal'a & Kalta Minor</strong>
+                <span data-slide-sub="2">Ochiq osmon ostidagi muzey-shahar</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span>
@@ -547,12 +665,13 @@
             </div>
           </div>
 
+          <!-- 4. Samarqand - Shohi Zinda -->
           <div class="dest-slide">
-            <img src="https://images.unsplash.com/photo-1547448415-e9f5b28e570d?auto=format&fit=crop&w=700&q=80" alt="Qozog'iston Olmaota">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Shah-i-Zinda_necropolis%2C_Samarkand.jpg/800px-Shah-i-Zinda_necropolis%2C_Samarkand.jpg" alt="Samarqand Shohi Zinda">
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="3">Qozog'iston · Olmaota</strong>
-                <span data-slide-sub="3">Xalqaro avtobus qatnovlari</span>
+                <strong data-slide-title="3">Samarqand · Shohi Zinda</strong>
+                <span data-slide-sub="3">Moviy gumbazlar diyori</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span>
@@ -560,12 +679,13 @@
             </div>
           </div>
 
+          <!-- 5. Shahrisabz - Oqsaroy -->
           <div class="dest-slide">
-            <img src="https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&fit=crop&w=700&q=80" alt="Rossiya Moskva">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Ak-Saray_Palace%2C_Shahrisabz.jpg/800px-Ak-Saray_Palace%2C_Shahrisabz.jpg" alt="Shahrisabz Oqsaroy">
             <div class="dest-caption">
               <div>
-                <strong data-slide-title="4">Rossiya · Moskva</strong>
-                <span data-slide-sub="4">To'g'ridan-to'g'ri xalqaro reyslar</span>
+                <strong data-slide-title="4">Shahrisabz · Oqsaroy saroyi</strong>
+                <span data-slide-sub="4">Qashqadaryo yo'nalishi</span>
               </div>
               <div class="dest-dots">
                 <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span>
@@ -576,7 +696,7 @@
 
         <div class="hero-center">
           <h1 data-i18n="heroTitle">O'zbekiston bo'ylab har kunlik avtobus reyslari</h1>
-          <p data-i18n="heroSub">Samarqand, Buxoro, Xiva va xalqaro yo'nalishlarga onlayn chiptalar — UzBusTicket</p>
+          <p data-i18n="heroSub">Samarqand, Buxoro, Xiva, Shahrisabz va barcha viloyatlarga onlayn chiptalar</p>
         </div>
 
         <button type="button" class="popular-cta" data-i18n="popularBtn" onclick="scrollToBooking()">Ommabop yo'nalishlar ❯</button>
@@ -628,7 +748,7 @@
       <!-- 5-DAY DATE STRIP -->
       <div class="date-strip" id="dateStrip"></div>
 
-      <!-- SCHEDULE TABLE ROW -->
+      <!-- DYNAMIC SCHEDULE TABLE ROW -->
       <div class="schedule-table-wrap">
         <div class="schedule-head">
           <span data-i18n="colModel">Avtobus modeli</span>
@@ -641,17 +761,17 @@
         <div class="schedule-row">
           <div style="display:flex; align-items:center; gap:10px; font-weight:800;">
             <span style="color:var(--primary); font-size:20px;">🚌</span>
-            <span>YUTONG (49)</span>
+            <span id="rowBusModel">YUTONG (49)</span>
           </div>
           <div>
             <strong style="color:var(--primary); font-size:17px;" id="rowDepartTime">08:00</strong>
-            <div style="font-size:12px; color:var(--muted);" id="rowDepartDate">2026-12-20</div>
+            <div style="font-size:12px; color:var(--muted);" id="rowDepartDate">2026-12-12</div>
           </div>
           <div>
             <strong style="color:var(--orange); font-size:17px;" id="rowArriveTime">13:10</strong>
-            <div style="font-size:12px; color:var(--muted);" id="rowArriveDate">2026-12-20</div>
+            <div style="font-size:12px; color:var(--muted);" id="rowArriveDate">2026-12-12</div>
           </div>
-          <div style="font-weight:700;" id="rowRouteTitle">Toshkent - Samarqand (77) 888-77-77</div>
+          <div style="font-weight:700;" id="rowRouteTitle">Toshkent - Samarqand shahri (77) 888-77-77</div>
           <div style="font-weight:800; font-size:16px;" id="rowFreeSeats">24</div>
           <div style="font-weight:800; font-size:18px; color:var(--primary);" id="rowPrice">100 000 so'm</div>
         </div>
@@ -666,7 +786,7 @@
         </div>
       </div>
 
-      <!-- REALISTIC 49-SEAT BUS MAP + CHECKOUT -->
+      <!-- REALISTIC 49-SEAT BUS MAP + REALISTIC DRIVER CABIN + CHECKOUT -->
       <div class="workspace-grid">
         <div class="panel-card">
           <div class="legend-bar">
@@ -680,10 +800,29 @@
           <div class="horizontal-bus-shell">
             <div class="bus-cabin-layout">
               <div class="seats-matrix" id="busSeatsMatrix"></div>
+
+              <!-- REALISTIC DRIVER CABIN (Door + Steering Wheel + Driver Seat) -->
               <div class="driver-cockpit">
-                <span>🚪</span>
-                <span style="font-size:24px;">🛞</span>
-                <span data-i18n="driverLbl">Haydovchi</span>
+                <div class="front-door-box">🚪 <span data-i18n="doorLbl">Kirish</span></div>
+
+                <div class="driver-rig">
+                  <!-- Steering Wheel + Driver Armchair SVG -->
+                  <svg width="48" height="62" viewBox="0 0 60 76" fill="none">
+                    <!-- Steering wheel -->
+                    <circle cx="38" cy="20" r="13" stroke="#0f172a" stroke-width="3.5" fill="#e2e8f0"/>
+                    <circle cx="38" cy="20" r="3.5" fill="#0066e6"/>
+                    <line x1="26" y1="20" x2="50" y2="20" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="38" y1="20" x2="38" y2="32" stroke="#0f172a" stroke-width="2.5"/>
+                    <!-- Driver seat -->
+                    <rect x="10" y="38" width="28" height="26" rx="7" fill="#1e293b"/>
+                    <rect x="6" y="36" width="7" height="30" rx="3.5" fill="#0066e6"/>
+                    <rect x="14" y="33" width="20" height="5" rx="2.5" fill="#64748b"/>
+                    <rect x="14" y="64" width="20" height="5" rx="2.5" fill="#64748b"/>
+                  </svg>
+                  <span style="color:var(--text); font-weight:800; font-size:11px;" data-i18n="driverLbl">Haydovchi</span>
+                </div>
+
+                <div style="font-size:10px; color:var(--muted);">YUTONG</div>
               </div>
             </div>
           </div>
@@ -715,8 +854,21 @@
             <input type="number" id="luggageKg" min="0" max="100" value="10" oninput="updateOrderSummary()">
           </div>
 
-          <label class="field-mini-label" data-i18n="cardLbl">To'lov kartasi</label>
-          <div id="cardsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+          <!-- PAYMENT CARDS + ADD NEW CARD -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="field-mini-label" style="margin:0;" data-i18n="cardLbl">To'lov kartasi</label>
+            <button type="button" class="btn-outline" style="padding:4px 10px; font-size:11px; color:var(--primary);" data-i18n="addCardToggle" onclick="toggleAddCardForm()">+ Karta qo'shish</button>
+          </div>
+          <div id="cardsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:8px;"></div>
+
+          <div class="add-card-box" id="addCardBox">
+            <div style="font-size:11px; font-weight:700; color:var(--primary);" data-i18n="newCardTitle">Yangi karta qo'shish (Uzcard / Humo / Visa)</div>
+            <div class="add-card-row">
+              <input type="text" id="newCardNum" maxlength="19" placeholder="8600 0000 0000 0000" oninput="formatCardInput(this)">
+              <input type="text" id="newCardExp" maxlength="5" placeholder="08/29">
+              <button type="button" class="btn-primary" style="padding:8px 12px; font-size:12px;" data-i18n="saveCardBtn" onclick="saveNewCard()">Qo'shish</button>
+            </div>
+          </div>
 
           <div class="summary-card">
             <div class="sum-row"><span><span data-i18n="sumTicketsLabel">Chiptalar</span> (<span id="sumSeatCount">0</span> ta):</span><b id="sumSeatsCost">0 so'm</b></div>
@@ -833,7 +985,7 @@
       <div class="faq-list">
         <div class="faq-item open" onclick="this.classList.toggle('open')">
           <div class="faq-q"><span>Avtobus stantsiyasida avtobusimni qanday topsam bo'ladi?</span><span>⌄</span></div>
-          <div class="faq-a">Chiptangizda perron raqami va QR-kod ko'rsatiladi. Avtovokzaldagi platformalarning har birida perron raqami mavjud.</div>
+          <div class="faq-a">Chiptangizda perron raqami va skanerlanuvchi QR-kod ko'rsatiladi. Avtovokzaldagi platformalarning har birida perron raqami mavjud.</div>
         </div>
         <div class="faq-item" onclick="this.classList.toggle('open')">
           <div class="faq-q"><span>Yuk olib yurish qoidalari qanday?</span><span>›</span></div>
@@ -871,14 +1023,25 @@
     </div>
   </div>
 
-  <!-- QR TICKETS MODAL -->
+  <!-- LARGE QR TICKETS MODAL + PDF DOWNLOAD -->
   <div class="modal-overlay" id="ticketsModal">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
         <h3>🎫 UzBusTicket QR-Chiptalar</h3>
         <button type="button" class="btn-outline" onclick="closeModal('ticketsModal')">✕</button>
       </div>
       <div id="ticketsListContainer"></div>
+    </div>
+  </div>
+
+  <!-- PHONE SCANNER VERIFICATION VIEW (When scanned via smartphone camera) -->
+  <div class="modal-overlay" id="scannedTicketModal">
+    <div class="modal-box" style="max-width:460px; text-align:center;">
+      <div style="background:#10b981; color:#fff; display:inline-block; padding:6px 14px; border-radius:99px; font-size:12px; font-weight:800; margin-bottom:10px;">
+        ✅ HAQIQIY AVTOBUS CHIPTASI · UZBUSTICKET
+      </div>
+      <div id="scannedTicketBody"></div>
+      <button type="button" class="btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal('scannedTicketModal')">Saytga o'tish</button>
     </div>
   </div>
 
@@ -893,7 +1056,7 @@
       navLogin: "Kirish",
       backHome: "← Asosiy sahifaga qaytish",
       heroTitle: "O'zbekiston bo'ylab har kunlik avtobus reyslari",
-      heroSub: "Samarqand, Buxoro, Xiva va xalqaro yo'nalishlarga onlayn chiptalar — UzBusTicket",
+      heroSub: "Samarqand, Buxoro, Xiva, Shahrisabz va barcha viloyatlarga onlayn chiptalar",
       popularBtn: "Ommabop yo'nalishlar ❯",
       tabIntercity: "Shaharlararo",
       tabInternational: "Xalqaro",
@@ -913,6 +1076,7 @@
       legFemale: "Ayol (Pushti)",
       legSelected: "Tanlangan",
       legBlocked: "Yopiq / Band",
+      doorLbl: "Kirish",
       driverLbl: "Haydovchi",
       checkoutTitle: "🧾 Buyurtma va To'lov",
       genderLbl: "Yo'lovchi jinsi",
@@ -922,6 +1086,9 @@
       luggageLbl: "🧳 Yuk vazni (kg)",
       free10Badge: "10 kg gacha BEPUL (+1%/kg)",
       cardLbl: "To'lov kartasi",
+      addCardToggle: "+ Karta qo'shish",
+      newCardTitle: "Yangi karta qo'shish (Uzcard / Humo / Visa)",
+      saveCardBtn: "Qo'shish",
       sumTicketsLabel: "Chiptalar",
       sumLuggageLabel: "Ortiqcha yuk",
       sumTotal: "Jami to'lov:",
@@ -941,11 +1108,11 @@
       months: ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
       tripCount: (n) => `${n} reys`,
       slides: [
-        { title: "Samarqand · Registon", sub: "Har kuni 08:00 va 14:00 reyslar" },
-        { title: "Buxoro · Poi Kalon", sub: "Qulay YUTONG laynerlari" },
-        { title: "Xiva · Ichan-Qal'a", sub: "Qadimiy Xorazm sayohati" },
-        { title: "Qozog'iston · Olmaota", sub: "Xalqaro avtobus qatnovlari" },
-        { title: "Rossiya · Moskva", sub: "To'g'ridan-to'g'ri xalqaro reyslar" }
+        { title: "Samarqand · Registon maydoni", sub: "O'zbekistonning yuragi · Har kunlik reyslar" },
+        { title: "Buxoro · Poi Kalon majmuasi", sub: "Qadimiy Buxoro sayohati" },
+        { title: "Xiva · Ichan-Qal'a & Kalta Minor", sub: "Ochiq osmon ostidagi muzey-shahar" },
+        { title: "Samarqand · Shohi Zinda", sub: "Moviy gumbazlar diyori" },
+        { title: "Shahrisabz · Oqsaroy saroyi", sub: "Qashqadaryo yo'nalishi" }
       ]
     },
     ru: {
@@ -957,7 +1124,7 @@
       navLogin: "Войти",
       backHome: "← Вернуться на главную",
       heroTitle: "Ежедневные автобусные рейсы по Узбекистану",
-      heroSub: "Самарканд, Бухара, Хива и международные рейсы онлайн — UzBusTicket",
+      heroSub: "Самарканд, Бухара, Хива, Шахрисабз и все регионы онлайн — UzBusTicket",
       popularBtn: "Популярные направления ❯",
       tabIntercity: "Междугородние",
       tabInternational: "Международные",
@@ -977,6 +1144,7 @@
       legFemale: "Женщина (Розовый)",
       legSelected: "Выбрано",
       legBlocked: "Закрыто / Занято",
+      doorLbl: "Вход",
       driverLbl: "Водитель",
       checkoutTitle: "🧾 Оформление и оплата",
       genderLbl: "Пол пассажира",
@@ -986,6 +1154,9 @@
       luggageLbl: "🧳 Вес багажа (кг)",
       free10Badge: "До 10 кг БЕСПЛАТНО (+1%/кг)",
       cardLbl: "Банковская карта",
+      addCardToggle: "+ Добавить карту",
+      newCardTitle: "Новая карта (Uzcard / Humo / Visa)",
+      saveCardBtn: "Добавить",
       sumTicketsLabel: "Билеты",
       sumLuggageLabel: "Перевес багажа",
       sumTotal: "Итого к оплате:",
@@ -1005,11 +1176,11 @@
       months: ["Января","Февраля","Марта","Апреля","Мая","Июня","Июля","Августа","Сентября","Октября","Ноября","Декабря"],
       tripCount: (n) => `${n} рейс`,
       slides: [
-        { title: "Самарканд · Регистан", sub: "Ежедневные рейсы в 08:00 и 14:00" },
-        { title: "Бухара · Пои-Калян", sub: "Комфортабельные лайнеры YUTONG" },
-        { title: "Хива · Ичан-Кала", sub: "Путешествие в древний Хорезм" },
-        { title: "Казахстан · Алматы", sub: "Международные автобусные рейсы" },
-        { title: "Россия · Москва", sub: "Прямые международные рейсы" }
+        { title: "Самарканд · Площадь Регистан", sub: "Сердце Узбекистана · Ежедневные рейсы" },
+        { title: "Бухара · Комплекс Пои-Калян", sub: "Путешествие в древнюю Бухару" },
+        { title: "Хива · Ичан-Кала и Кальта-Минор", sub: "Город-музей под открытым небом" },
+        { title: "Самарканд · Шахи-Зинда", sub: "Край бирюзовых куполов" },
+        { title: "Шахрисабз · Дворец Ак-Сарай", sub: "Рейсы в Кашкадарью" }
       ]
     }
   };
@@ -1019,11 +1190,11 @@
     "Samarqand viloyati": ["Samarqand shahri", "Urgut", "Kattaqo'rg'on", "Bulung'ur"],
     "Buxoro viloyati": ["Buxoro shahri", "G'ijduvon", "Kogon", "Qorako'l"],
     "Xorazm viloyati": ["Xiva shahri", "Urganch shahri", "Xonqa"],
+    "Qashqadaryo viloyati": ["Shahrisabz", "Qarshi shahri", "Kitob"],
     "Navoiy viloyati": ["Nurota", "Navoiy shahri", "Zarafshon", "Karmana"],
     "Andijon viloyati": ["Andijon shahri", "Asaka", "Shahrixon"],
     "Farg'ona viloyati": ["Farg'ona shahri", "Qo'qon", "Marg'ilon"],
     "Namangan viloyati": ["Namangan shahri", "Chust", "Pop"],
-    "Qashqadaryo viloyati": ["Qarshi shahri", "Shahrisabz", "Kitob"],
     "Surxondaryo viloyati": ["Termiz shahri", "Denov", "Boysun"]
   };
 
@@ -1058,9 +1229,9 @@
   let currentAudio = null;
   let currentSlideIdx = 0;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v10_bookings")) || {};
-  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v10_tickets")) || [];
-  const myCards = [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v11_bookings")) || {};
+  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v11_tickets")) || [];
+  let myCards = JSON.parse(localStorage.getItem("uzbusticket_v11_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
@@ -1180,18 +1351,40 @@
     document.getElementById("voiceToggleBtn").textContent = voiceEnabled ? "🔊 AI Ovoz: Yoniq" : "🔇 AI Ovoz: O'chiq";
   }
 
+  /* DYNAMIC DEPARTURE & ARRIVAL TIME BASED ON ROUTE & SELECTED DATE */
   function getRouteDetails() {
     const fR = document.getElementById("fromRegion").value;
     const fD = document.getElementById("fromDistrict").value;
     const tR = document.getElementById("toRegion").value;
     const tD = document.getElementById("toDistrict").value;
-    const dateVal = document.getElementById("dateInput").value;
+    const dateVal = document.getElementById("dateInput").value || new Date().toISOString().split("T")[0];
+
     let dist = Math.abs((KOORD[fR] || 100) - (KOORD[tR] || 460));
-    if (dist === 0) dist = 310;
-    const mins = Math.max(60, Math.round((dist / 60) * 60));
-    const arrMin = 8 * 60 + mins;
+    if (dist === 0) dist = 120;
+
+    // Tanlangan sana va yo'nalishga qarab real ketish soati o'zgarishi
+    const seedStr = `${fR}-${fD}-${tR}-${tD}-${dateVal}`;
+    let hash = 0;
+    for (let i = 0; i < seedStr.length; i++) hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+
+    const depHoursList = [7, 8, 9, 10, 13, 15, 18];
+    const depMinsList = [0, 15, 30, 45];
+    const depHour = depHoursList[hash % depHoursList.length];
+    const depMin = depMinsList[(hash >> 3) % depMinsList.length];
+
+    const travelMins = Math.max(75, Math.round((dist / 65) * 60));
+    const totalStartMins = depHour * 60 + depMin;
+    const totalEndMins = totalStartMins + travelMins;
+
+    const dayOffset = Math.floor(totalEndMins / (24 * 60));
+    const arrDateObj = new Date(dateVal);
+    arrDateObj.setDate(arrDateObj.getDate() + dayOffset);
+    const arriveDateVal = arrDateObj.toISOString().split("T")[0];
+
     const pad = n => String(n).padStart(2, "0");
-    const stdPrice = Math.max(80000, Math.round((dist * 220) / 5000) * 5000);
+    const departTime = `${pad(depHour)}:${pad(depMin)}`;
+    const arriveTime = `${pad(Math.floor(totalEndMins / 60) % 24)}:${pad(totalEndMins % 60)}`;
+    const stdPrice = Math.max(75000, Math.round((dist * 230) / 5000) * 5000);
 
     return {
       key: `${fR}__${fD}__${tR}__${tD}__${dateVal}`,
@@ -1200,8 +1393,9 @@
       fromFull: `${fR}, ${fD}`,
       toFull: `${tR}, ${tD}`,
       dateVal,
-      departTime: "08:00",
-      arriveTime: `${pad(Math.floor(arrMin / 60) % 24)}:${pad(arrMin % 60)}`,
+      arriveDateVal,
+      departTime,
+      arriveTime,
       stdPrice
     };
   }
@@ -1217,7 +1411,7 @@
       const d = new Date(base);
       d.setDate(base.getDate() + offset);
       const iso = d.toISOString().split("T")[0];
-      const hasTrip = offset <= 0 ? 1 : 0;
+      const hasTrip = offset <= 1 ? 1 : 0;
       const chip = document.createElement("div");
       chip.className = "date-chip" + (iso === selectedDateStr ? " active" : "");
       chip.innerHTML = `<strong>${d.getDate()} ${months[d.getMonth()]}</strong><small>${I18N[uiLang].tripCount(hasTrip)}</small>`;
@@ -1240,14 +1434,14 @@
         24: "Erkak", 25: "Ayol", 27: "Erkak", 29: "Ayol", 31: "Ayol",
         33: "Ayol", 35: "Erkak", 37: "Erkak", 39: "Erkak", 40: "Erkak"
       };
-      localStorage.setItem("uzbusticket_v10_bookings", JSON.stringify(bookingsDB));
+      localStorage.setItem("uzbusticket_v11_bookings", JSON.stringify(bookingsDB));
     }
 
     const busyCount = Object.keys(bookingsDB[info.key]).length;
     document.getElementById("rowDepartTime").textContent = info.departTime;
     document.getElementById("rowDepartDate").textContent = info.dateVal;
     document.getElementById("rowArriveTime").textContent = info.arriveTime;
-    document.getElementById("rowArriveDate").textContent = info.dateVal;
+    document.getElementById("rowArriveDate").textContent = info.arriveDateVal;
     document.getElementById("rowRouteTitle").textContent = `${info.fromShort} - ${info.toShort} (77) 888-77-77`;
     document.getElementById("rowFreeSeats").textContent = 49 - busyCount;
     document.getElementById("rowPrice").textContent = `${info.stdPrice.toLocaleString()} so'm`;
@@ -1317,7 +1511,6 @@
     const seatsCost = selectedSeats.length * info.stdPrice;
     const kg = Math.max(0, parseFloat(document.getElementById("luggageKg").value) || 0);
     const extraKg = Math.max(0, kg - 10);
-    // 10 kg dan oshgan har bir kilogramm uchun +1% qo'shimcha to'lov
     const luggageCost = Math.round(seatsCost * 0.01 * extraKg);
     return { seatsCost, extraKg, luggageCost, totalCost: seatsCost + luggageCost };
   }
@@ -1334,6 +1527,37 @@
     document.getElementById("sumExtraKg").textContent = t.extraKg;
     document.getElementById("sumLuggageCost").textContent = `${t.luggageCost.toLocaleString()} so'm`;
     document.getElementById("sumTotal").textContent = `${t.totalCost.toLocaleString()} so'm`;
+  }
+
+  /* ADD NEW PAYMENT CARD FUNCTIONS */
+  function toggleAddCardForm() {
+    const box = document.getElementById("addCardBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  function formatCardInput(inp) {
+    let v = inp.value.replace(/\D/g, "").slice(0, 16);
+    inp.value = v.replace(/(\d{4})(?=\d)/g, "$1 ");
+  }
+
+  function saveNewCard() {
+    const raw = document.getElementById("newCardNum").value.replace(/\s+/g, "");
+    const exp = document.getElementById("newCardExp").value.trim() || "12/29";
+    if (raw.length < 16) return alert("16 xonali karta raqamini to'liq kiriting!");
+    let type = "CARD";
+    if (raw.startsWith("8600") || raw.startsWith("5614")) type = "UZCARD";
+    else if (raw.startsWith("9860")) type = "HUMO";
+    else if (raw.startsWith("4")) type = "VISA";
+    else if (raw.startsWith("5")) type = "MASTERCARD";
+
+    const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
+    myCards.push({ num: masked, exp, type });
+    localStorage.setItem("uzbusticket_v11_cards", JSON.stringify(myCards));
+    activeCardIndex = myCards.length - 1;
+    document.getElementById("newCardNum").value = "";
+    document.getElementById("newCardExp").value = "";
+    document.getElementById("addCardBox").style.display = "none";
+    renderCards();
   }
 
   function renderCards() {
@@ -1375,8 +1599,8 @@
       });
     });
 
-    localStorage.setItem("uzbusticket_v10_bookings", JSON.stringify(bookingsDB));
-    localStorage.setItem("uzbusticket_v10_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbusticket_v11_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbusticket_v11_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCount();
     searchRoute();
@@ -1384,24 +1608,51 @@
     speakCurrent(uiLang === "ru" ? "Оплата прошла успешно. Ваш QR-билет готов." : "To'lov muvaffaqiyatli o'tdi. QR-chiptangiz tayyor.");
   }
 
-  function drawQr(canvas, text) {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d"), size = 21, cell = Math.floor(canvas.width / size);
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
-    const finder = (r0, c0) => {
-      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
-        ctx.fillStyle = (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? "#0f172a" : "#fff";
-        ctx.fillRect((c0 + c) * cell, (r0 + r) * cell, cell, cell);
-      }
-    };
-    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-      if ((r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7)) continue;
-      if (((h ^ (r * 73856093) ^ (c * 19349663)) >>> 0) % 2 === 0) {
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(c * cell, r * cell, cell, cell);
-      }
+  /* REAL SCANNABLE QR-CODE GENERATOR FOR SMARTPHONE CAMERA */
+  function buildScannableQrPayload(t) {
+    // Agar sayt internet/serverda ochilgan bo'lsa to'g'ridan-to'g'ri telefon brauzerida chipta sahifasini ochadi,
+    // lokal faylda ochilganda esa barcha chipta ma'lumotlarini aniq matn ko'rinishida telefonga chiqaradi
+    const baseHref = window.location.href.split("#")[0];
+    if (baseHref.startsWith("http")) {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(t))));
+      return `${baseHref}#ticket=${encoded}`;
+    }
+    return `UZBUSTICKET CHIPTA\nID: ${t.id}\nAvtobus: YUTONG (49)\nYo'nalish: ${t.route}\nSana: ${t.date} (${t.depart} - ${t.arrive})\nO'rindiq: ${t.seat} (${t.gender})\nTel: ${t.phone}\nTo'landi: ${t.paid.toLocaleString()} so'm`;
+  }
+
+  function renderRealQrCode(containerId, ticket) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = "";
+    const payload = buildScannableQrPayload(ticket);
+    if (typeof QRCode !== "undefined") {
+      new QRCode(el, {
+        text: payload,
+        width: 146,
+        height: 146,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  /* DOWNLOAD TICKET AS REAL PDF FILE */
+  function downloadTicketPdf(index) {
+    const t = myTickets[index];
+    const cardEl = document.getElementById(`printable_ticket_${index}`);
+    if (!cardEl || !t) return;
+    if (typeof html2pdf !== "undefined") {
+      const opt = {
+        margin: 10,
+        filename: `${t.id}_UzBusTicket.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+      };
+      html2pdf().set(opt).from(cardEl).save();
+    } else {
+      window.print();
     }
   }
 
@@ -1411,25 +1662,82 @@
       box.innerHTML = `<p style="text-align:center; color:var(--muted); padding:24px;">Hozircha chiptalar yo'q.</p>`;
     } else {
       box.innerHTML = myTickets.map((t, i) => `
-        <div class="qr-ticket-card">
-          <div>
-            <div style="font-size:11px; font-weight:800; color:#7dd3fc; margin-bottom:4px;">UZBUSTICKET #${t.id} · YUTONG (49)</div>
-            <div style="font-size:16px; font-weight:800; margin-bottom:8px;">${t.route}</div>
-            <div style="font-size:13px; color:#cbd5e1; line-height:1.6;">
-              📅 ${t.date} · 🕒 ${t.depart} ➔ ${t.arrive}<br>
-              💺 O'rindiq: <b>${t.seat}</b> · 👤 <b>${t.gender}</b> · 📱 ${t.phone}
+        <div class="qr-ticket-wrapper">
+          <div class="qr-ticket-card" id="printable_ticket_${i}">
+            <!-- LEFT: Realistic Bus Miniature so it's clearly a Bus Ticket -->
+            <div class="ticket-bus-side">
+              <svg width="96" height="58" viewBox="0 0 120 72" fill="none">
+                <rect x="6" y="14" width="108" height="42" rx="11" fill="#ffffff"/>
+                <path d="M92 14 H105 C110 14 114 18 114 23 V38 H92 V14 Z" fill="#38bdf8"/>
+                <rect x="14" y="20" width="22" height="14" rx="3" fill="#0f172a"/>
+                <rect x="40" y="20" width="22" height="14" rx="3" fill="#0f172a"/>
+                <rect x="66" y="20" width="22" height="14" rx="3" fill="#0f172a"/>
+                <rect x="6" y="42" width="108" height="4" fill="#f59e0b"/>
+                <circle cx="30" cy="57" r="8" fill="#0f172a"/><circle cx="30" cy="57" r="3.5" fill="#cbd5e1"/>
+                <circle cx="90" cy="57" r="8" fill="#0f172a"/><circle cx="90" cy="57" r="3.5" fill="#cbd5e1"/>
+              </svg>
+              <span>AVTOBUS CHIPTASI</span>
+              <div style="font-size:11px; font-weight:800; color:#fff; margin-top:2px;">YUTONG (49)</div>
             </div>
-            <div style="margin-top:8px; font-size:16px; font-weight:800; color:#34d399;">${t.paid.toLocaleString()} so'm</div>
+
+            <!-- CENTER: Detailed Ticket Info -->
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#7dd3fc; letter-spacing:0.04em; margin-bottom:6px;">
+                UZBUSTICKET · #${t.id}
+              </div>
+              <div style="font-size:19px; font-weight:800; margin-bottom:10px; line-height:1.3;">
+                ${t.route}
+              </div>
+              <div style="font-size:13.5px; color:#e2e8f0; line-height:1.75;">
+                📅 Sana: <b>${t.date}</b> &nbsp;·&nbsp; 🕒 Vaqt: <b>${t.depart} ➔ ${t.arrive}</b><br>
+                💺 O'rindiq: <b>№ ${t.seat}</b> &nbsp;·&nbsp; 👤 Yo'lovchi: <b>${t.gender}</b><br>
+                📱 Telefon: <b>${t.phone}</b>
+              </div>
+              <div style="margin-top:10px; font-size:20px; font-weight:800; color:#34d399;">
+                ${t.paid.toLocaleString()} so'm
+              </div>
+            </div>
+
+            <!-- RIGHT: Large Real Scannable QR Code -->
+            <div class="qr-white-pad">
+              <div class="qr-real-target" id="qr_real_${i}"></div>
+              <div style="font-size:11px; font-weight:800; color:#0f172a; margin-top:6px;">${t.id}</div>
+              <div style="font-size:9px; color:#64748b; font-weight:700;">SKANERLANG</div>
+            </div>
           </div>
-          <div class="qr-white-pad">
-            <canvas id="qr_item_${i}" width="116" height="116"></canvas>
-            <div style="font-size:10px; font-weight:800; color:#0f172a; margin-top:4px;">${t.id}</div>
+
+          <div class="ticket-actions-bar">
+            <button type="button" class="btn-pdf" onclick="downloadTicketPdf(${i})">📄 Chiptani PDF yuklab olish</button>
           </div>
         </div>
       `).join("");
-      myTickets.forEach((t, i) => drawQr(document.getElementById(`qr_item_${i}`), `${t.id}|${t.route}|${t.seat}`));
+
+      myTickets.forEach((t, i) => renderRealQrCode(`qr_real_${i}`, t));
     }
     document.getElementById("ticketsModal").style.display = "flex";
+  }
+
+  /* CHECK URL HASH IF OPENED BY SCANNING QR CODE ON PHONE */
+  function checkScannedTicketFromUrl() {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith("#ticket=")) {
+      try {
+        const raw = hash.replace("#ticket=", "");
+        const ticket = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        document.getElementById("scannedTicketBody").innerHTML = `
+          <h3 style="margin-bottom:6px;">${ticket.route}</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Chipta raqami: <b>${ticket.id}</b> · Avtobus: <b>YUTONG (49)</b></p>
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:left; font-size:14px; line-height:1.8;">
+            <div>📅 <b>Sana:</b> ${ticket.date}</div>
+            <div>🕒 <b>Ketish / Kelish:</b> ${ticket.depart} ➔ ${ticket.arrive}</div>
+            <div>💺 <b>O'rindiq raqami:</b> № ${ticket.seat} (${ticket.gender})</div>
+            <div>📱 <b>Telefon:</b> ${ticket.phone}</div>
+            <div>💳 <b>To'langan summa:</b> <b style="color:#10b981;">${Number(ticket.paid).toLocaleString()} so'm</b></div>
+          </div>
+        `;
+        document.getElementById("scannedTicketModal").style.display = "flex";
+      } catch (e) {}
+    }
   }
 
   function sendRestoreSms() {
@@ -1464,6 +1772,7 @@
   renderCards();
   updateTicketCount();
   searchRoute();
+  checkScannedTicketFromUrl();
 </script>
 </body>
 </html>
