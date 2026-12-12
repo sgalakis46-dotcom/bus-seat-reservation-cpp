@@ -57,12 +57,16 @@
     }
     .brand-left { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 22px; font-weight: 800; cursor: pointer; color: #fff; text-decoration: none;
+      display: flex; align-items: center; gap: 11px;
+      font-size: 23px; font-weight: 800; cursor: pointer; color: #fff; text-decoration: none;
     }
     .brand-badge {
-      width: 42px; height: 42px; border-radius: 50%; background: #fff;
-      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      border: 2px solid rgba(255,255,255,0.85);
+      overflow: hidden;
     }
     .icon-circle-btn {
       width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
@@ -100,26 +104,67 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
 
-    /* HERO BANNER */
+    /* HERO BANNER WITH 3-SECOND DESTINATION CAROUSEL */
     .hero-section {
       background: linear-gradient(135deg, #0066e6 0%, #0052cc 100%);
-      color: #fff; padding: 30px 20px 76px;
+      color: #fff; padding: 28px 20px 80px;
     }
     .hero-grid {
       max-width: 1280px; margin: 0 auto;
-      display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center;
+      display: grid; grid-template-columns: 310px 1fr auto; gap: 26px; align-items: center;
     }
-    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
 
-    .hero-bus-illustration {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.28);
+    .dest-carousel {
+      position: relative;
+      width: 310px;
+      height: 156px;
       border-radius: 22px;
-      padding: 12px 18px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      background: #0f172a;
+      cursor: pointer;
     }
-    .hero-center h1 { font-size: 32px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+    .dest-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 0.75s ease, transform 0.9s ease;
+    }
+    .dest-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .dest-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .dest-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 26px 14px 10px;
+      background: linear-gradient(to top, rgba(7, 13, 25, 0.88) 0%, rgba(7, 13, 25, 0) 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      text-align: left;
+    }
+    .dest-caption strong { display: block; font-size: 15px; font-weight: 800; color: #fff; }
+    .dest-caption span { font-size: 11px; color: #bae6fd; font-weight: 600; }
+    .dest-dots { display: flex; gap: 5px; }
+    .dest-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,0.4); transition: 0.3s;
+    }
+    .dest-dot.active { width: 18px; border-radius: 99px; background: #f59e0b; }
+
+    .hero-center h1 { font-size: 32px; font-weight: 800; line-height: 1.22; margin-bottom: 8px; }
     .hero-center p { font-size: 15px; opacity: 0.92; }
 
     .popular-cta {
@@ -129,7 +174,7 @@
     }
     .popular-cta:hover { transform: translateY(-2px); filter: brightness(1.05); }
 
-    /* FLOATING SEARCH BAR (SCREENSHOT 9 STYLE) */
+    /* FLOATING SEARCH BAR */
     .search-wrapper { max-width: 1280px; margin: -52px auto 22px; padding: 0 20px; position: relative; z-index: 10; }
     .tabs-bar { display: inline-flex; background: rgba(255,255,255,0.22); backdrop-filter: blur(8px); padding: 4px; border-radius: 14px 14px 0 0; }
     .tab-btn {
@@ -168,7 +213,7 @@
     }
     .search-orange-btn:hover { background: #d97706; transform: translateY(-1px); }
 
-    /* 5-DAY DATE STRIP (SCREENSHOT 9) */
+    /* 5-DAY DATE STRIP */
     .date-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
     .date-chip {
       min-width: 128px; background: var(--surface); border: 1px solid var(--border);
@@ -179,7 +224,7 @@
     .date-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 8px 20px rgba(0,102,230,0.25); }
     .date-chip.active strong, .date-chip.active small { color: #fff; }
 
-    /* SCHEDULE ROW CARD (SCREENSHOT 9) */
+    /* SCHEDULE TABLE ROW */
     .schedule-table-wrap { margin-bottom: 22px; }
     .schedule-head {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -211,7 +256,7 @@
       border-radius: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
 
-    /* REALISTIC ARMCHAIR BUS SEAT LAYOUT (SCREENSHOT 10 STYLE) */
+    /* REALISTIC ARMCHAIR BUS SEAT LAYOUT */
     .workspace-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 22px; margin-bottom: 32px; }
     @media (max-width: 1024px) { .workspace-grid { grid-template-columns: 1fr; } }
 
@@ -260,7 +305,6 @@
       font-weight: 700;
     }
 
-    /* Realistic Seat Icon Button (matching Screenshot 10) */
     .armchair-seat {
       position: relative;
       width: 44px;
@@ -278,7 +322,6 @@
       transition: transform 0.15s, box-shadow 0.15s;
       box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.14);
     }
-    /* Top & Bottom Armrests */
     .armchair-seat::before,
     .armchair-seat::after {
       content: "";
@@ -310,11 +353,36 @@
     .g-btn.active-male { border-color: var(--seat-male); background: rgba(0,102,230,0.12); color: var(--seat-male); }
     .g-btn.active-female { border-color: #ec4899; background: rgba(236,72,153,0.14); color: #db2777; }
 
+    /* LUGGAGE 10KG BADGE (+1%/KG) */
+    .luggage-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .luggage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .free-10kg-pill {
+      background: rgba(31, 168, 85, 0.14);
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
     .summary-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 14px 0; }
     .sum-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .sum-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
 
-    /* HELP STRIP (SCREENSHOT 11) */
+    /* HELP STRIP */
     .help-strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
       padding: 28px; margin-bottom: 36px; box-shadow: var(--shadow);
@@ -380,15 +448,33 @@
     <div class="topbar-inner">
       <div class="brand-left">
         <a class="brand-logo" onclick="navigateTo('home')">
-          <span class="brand-badge">
-            <!-- Modern Bus Vector Logo -->
-            <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
-              <rect x="8" y="14" width="48" height="34" rx="10" fill="#0066e6"/>
-              <rect x="13" y="20" width="38" height="14" rx="4" fill="#bae6fd"/>
-              <circle cx="19" cy="48" r="5" fill="#0f172a"/>
-              <circle cx="45" cy="48" r="5" fill="#0f172a"/>
-              <rect x="14" y="38" width="8" height="4" rx="2" fill="#f59e0b"/>
-              <rect x="42" y="38" width="8" height="4" rx="2" fill="#f59e0b"/>
+          <span class="brand-badge" title="UzBusTicket Layner">
+            <svg width="38" height="38" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <linearGradient id="coachBody" x1="0" y1="20" x2="80" y2="55" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+                <linearGradient id="glassTint" x1="0" y1="24" x2="72" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="50%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="40" cy="60" rx="32" ry="3.5" fill="rgba(15,23,42,0.28)"/>
+              <path d="M34 21 H56 C61 21 63 24 63 24 H32 C32 22 33 21 34 21 Z" fill="#f8fafc"/>
+              <path d="M9 32 C9 26 13 24 19 24 H62 C69 24 73 29 74 37 L75 49 C75 53 72 55 68 55 H13 C10 55 9 53 9 49 V32 Z" fill="url(#coachBody)" stroke="#64748b" stroke-width="1.2"/>
+              <path d="M12 28 H62 C67 28 70 31 71 38 L72 44 H58 C56 39 54 36 52 36 H12 V28 Z" fill="url(#glassTint)"/>
+              <path d="M53 26 C56 31 57 38 56 47" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M68 29 H74 C75 29 76 30 76 32 V37" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <line x1="25" y1="45" x2="54" y2="45" stroke="#94a3b8" stroke-width="0.9"/>
+              <line x1="34" y1="45" x2="34" y2="54" stroke="#94a3b8" stroke-width="0.9"/>
+              <line x1="45" y1="45" x2="45" y2="54" stroke="#94a3b8" stroke-width="0.9"/>
+              <rect x="68" y="48" width="5" height="2.8" rx="1.4" fill="#38bdf8"/>
+              <circle cx="22" cy="55" r="5.5" fill="#0f172a"/>
+              <circle cx="22" cy="55" r="2.6" fill="#cbd5e1"/>
+              <circle cx="57" cy="55" r="5.5" fill="#0f172a"/>
+              <circle cx="57" cy="55" r="2.6" fill="#cbd5e1"/>
             </svg>
           </span>
           <span>UzBusTicket</span>
@@ -403,7 +489,6 @@
         <button type="button" class="nav-link" id="nav-restore" data-i18n="navRestore" onclick="navigateTo('restore')">Chiptani tiklash</button>
         <button type="button" class="nav-link" onclick="openTicketsModal()">🎫 <span data-i18n="navTickets">Chiptalar</span> (<span id="ticketBadgeCount">0</span>)</button>
         <button type="button" class="nav-link" id="nav-login" data-i18n="navLogin" onclick="navigateTo('login')">Kirish</button>
-
         <button type="button" class="lang-switch-btn" id="uiLangToggle" onclick="toggleUiLang()">🌐 O'zb / Рус</button>
       </nav>
     </div>
@@ -421,25 +506,77 @@
   <main class="page-view active" id="view-home">
     <section class="hero-section">
       <div class="hero-grid">
-        <!-- Modern Coach Bus Illustration -->
-        <div class="hero-bus-illustration">
-          <svg width="210" height="86" viewBox="0 0 320 120" fill="none">
-            <rect x="18" y="22" width="284" height="68" rx="18" fill="#ffffff" fill-opacity="0.95"/>
-            <path d="M270 22 H288 C296 22 302 28 302 36 V62 H270 V22 Z" fill="#38bdf8"/>
-            <rect x="34" y="32" width="46" height="26" rx="6" fill="#0284c7"/>
-            <rect x="88" y="32" width="46" height="26" rx="6" fill="#0284c7"/>
-            <rect x="142" y="32" width="46" height="26" rx="6" fill="#0284c7"/>
-            <rect x="196" y="32" width="46" height="26" rx="6" fill="#0284c7"/>
-            <rect x="248" y="32" width="16" height="46" rx="4" fill="#e0f2fe"/>
-            <rect x="18" y="68" width="284" height="8" fill="#f59e0b"/>
-            <circle cx="78" cy="92" r="16" fill="#0f172a"/><circle cx="78" cy="92" r="7" fill="#94a3b8"/>
-            <circle cx="242" cy="92" r="16" fill="#0f172a"/><circle cx="242" cy="92" r="7" fill="#94a3b8"/>
-          </svg>
+        <!-- 3-Second Auto-Switching Destination Gallery -->
+        <div class="dest-carousel" id="destCarousel" onclick="nextDestinationSlide()" title="Keyingi manzilni ko'rish">
+          <div class="dest-slide active">
+            <img src="https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=700&q=80" alt="Samarqand Registon">
+            <div class="dest-caption">
+              <div>
+                <strong data-slide-title="0">Samarqand · Registon</strong>
+                <span data-slide-sub="0">Har kuni 08:00 va 14:00 reyslar</span>
+              </div>
+              <div class="dest-dots">
+                <span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dest-slide">
+            <img src="https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=700&q=80" alt="Buxoro Poi Kalon">
+            <div class="dest-caption">
+              <div>
+                <strong data-slide-title="1">Buxoro · Poi Kalon</strong>
+                <span data-slide-sub="1">Qulay YUTONG laynerlari</span>
+              </div>
+              <div class="dest-dots">
+                <span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dest-slide">
+            <img src="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=700&q=80" alt="Xiva Ichan Qal'a">
+            <div class="dest-caption">
+              <div>
+                <strong data-slide-title="2">Xiva · Ichan-Qal'a</strong>
+                <span data-slide-sub="2">Qadimiy Xorazm sayohati</span>
+              </div>
+              <div class="dest-dots">
+                <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span><span class="dest-dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dest-slide">
+            <img src="https://images.unsplash.com/photo-1547448415-e9f5b28e570d?auto=format&fit=crop&w=700&q=80" alt="Qozog'iston Olmaota">
+            <div class="dest-caption">
+              <div>
+                <strong data-slide-title="3">Qozog'iston · Olmaota</strong>
+                <span data-slide-sub="3">Xalqaro avtobus qatnovlari</span>
+              </div>
+              <div class="dest-dots">
+                <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span><span class="dest-dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dest-slide">
+            <img src="https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&fit=crop&w=700&q=80" alt="Rossiya Moskva">
+            <div class="dest-caption">
+              <div>
+                <strong data-slide-title="4">Rossiya · Moskva</strong>
+                <span data-slide-sub="4">To'g'ridan-to'g'ri xalqaro reyslar</span>
+              </div>
+              <div class="dest-dots">
+                <span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot"></span><span class="dest-dot active"></span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="hero-center">
           <h1 data-i18n="heroTitle">O'zbekiston bo'ylab har kunlik avtobus reyslari</h1>
-          <p data-i18n="heroSub">Shaharlararo va xalqaro avtobus chiptalari onlayn — UzBusTicket</p>
+          <p data-i18n="heroSub">Samarqand, Buxoro, Xiva va xalqaro yo'nalishlarga onlayn chiptalar — UzBusTicket</p>
         </div>
 
         <button type="button" class="popular-cta" data-i18n="popularBtn" onclick="scrollToBooking()">Ommabop yo'nalishlar ❯</button>
@@ -491,7 +628,7 @@
       <!-- 5-DAY DATE STRIP -->
       <div class="date-strip" id="dateStrip"></div>
 
-      <!-- SCHEDULE TABLE ROW (YUTONG 49) -->
+      <!-- SCHEDULE TABLE ROW -->
       <div class="schedule-table-wrap">
         <div class="schedule-head">
           <span data-i18n="colModel">Avtobus modeli</span>
@@ -515,7 +652,7 @@
             <div style="font-size:12px; color:var(--muted);" id="rowArriveDate">2026-12-20</div>
           </div>
           <div style="font-weight:700;" id="rowRouteTitle">Toshkent - Samarqand (77) 888-77-77</div>
-          <div style="font-weight:800; font-size:16px;" id="rowFreeSeats">34</div>
+          <div style="font-weight:800; font-size:16px;" id="rowFreeSeats">24</div>
           <div style="font-weight:800; font-size:18px; color:var(--primary);" id="rowPrice">100 000 so'm</div>
         </div>
       </div>
@@ -537,7 +674,7 @@
             <div class="legend-item"><span class="swatch" style="background:var(--seat-male);"></span><span data-i18n="legMale">Erkak (Ko'k)</span></div>
             <div class="legend-item"><span class="swatch" style="background:var(--seat-female);"></span><span data-i18n="legFemale">Ayol (Pushti)</span></div>
             <div class="legend-item"><span class="swatch" style="background:var(--seat-selected);"></span><span data-i18n="legSelected">Tanlangan</span></div>
-            <div class="legend-item"><span class="swatch" style="background:var(--seat-blocked);"></span><span data-i18n="legBlocked">Band / Yopiq</span></div>
+            <div class="legend-item"><span class="swatch" style="background:var(--seat-blocked);"></span><span data-i18n="legBlocked">Yopiq / Band</span></div>
           </div>
 
           <div class="horizontal-bus-shell">
@@ -569,17 +706,21 @@
             <input type="tel" id="passengerPhone" placeholder="+998 77 888 77 77">
           </div>
 
-          <div style="margin-bottom:12px;">
-            <label class="field-mini-label" data-i18n="luggageLbl">Yuk vazni (kg) — 10 kg bepul, +10%/kg</label>
-            <input type="number" id="luggageKg" min="0" max="100" value="0" oninput="updateOrderSummary()">
+          <!-- LUGGAGE 10 KG INPUT (+1% PER EXTRA KG) -->
+          <div class="luggage-box">
+            <div class="luggage-head">
+              <label class="field-mini-label" style="margin:0;" data-i18n="luggageLbl">🧳 Yuk vazni (kg)</label>
+              <span class="free-10kg-pill" data-i18n="free10Badge">10 kg gacha BEPUL (+1%/kg)</span>
+            </div>
+            <input type="number" id="luggageKg" min="0" max="100" value="10" oninput="updateOrderSummary()">
           </div>
 
           <label class="field-mini-label" data-i18n="cardLbl">To'lov kartasi</label>
           <div id="cardsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
 
           <div class="summary-card">
-            <div class="sum-row"><span data-i18n="sumTickets">Chiptalar (<span id="sumSeatCount">0</span> ta):</span><b id="sumSeatsCost">0 so'm</b></div>
-            <div class="sum-row"><span data-i18n="sumLuggage">Ortiqcha yuk (<span id="sumExtraKg">0</span> kg):</span><b id="sumLuggageCost">0 so'm</b></div>
+            <div class="sum-row"><span><span data-i18n="sumTicketsLabel">Chiptalar</span> (<span id="sumSeatCount">0</span> ta):</span><b id="sumSeatsCost">0 so'm</b></div>
+            <div class="sum-row"><span><span data-i18n="sumLuggageLabel">Ortiqcha yuk</span> (<span id="sumExtraKg">0</span> kg):</span><b id="sumLuggageCost">0 so'm</b></div>
             <div class="sum-total"><span data-i18n="sumTotal">Jami to'lov:</span><span id="sumTotal">0 so'm</span></div>
           </div>
 
@@ -587,7 +728,7 @@
         </div>
       </div>
 
-      <!-- HELP STRIP (WITH +998 77 888 77 77) -->
+      <!-- HELP STRIP -->
       <section class="help-strip">
         <div class="help-item">
           <div class="help-icon">🎫</div>
@@ -695,8 +836,8 @@
           <div class="faq-a">Chiptangizda perron raqami va QR-kod ko'rsatiladi. Avtovokzaldagi platformalarning har birida perron raqami mavjud.</div>
         </div>
         <div class="faq-item" onclick="this.classList.toggle('open')">
-          <div class="faq-q"><span>Men chiptamni yo'qotdim, qanday tiklab olsam bo'ladi?</span><span>›</span></div>
-          <div class="faq-a">"Chiptani tiklash" bo'limiga kirib, telefon raqamingizni tasdiqlash orqali QR-chiptangizni qayta yuklab olishingiz mumkin.</div>
+          <div class="faq-q"><span>Yuk olib yurish qoidalari qanday?</span><span>›</span></div>
+          <div class="faq-a">Har bir yo'lovchi uchun 10 kg gacha yuk bepul. 10 kg dan ortiq har bir kilogramm uchun chipta narxining 1 foizi miqdorida qo'shimcha haq olinadi.</div>
         </div>
       </div>
     </div>
@@ -710,7 +851,7 @@
     </div>
     <div class="container">
       <div class="about-grid">
-        <div><h4>🚌 Bu qanday xizmat?</h4><p style="font-size:13px; color:var(--muted); margin-top:6px;">O'zbekiston va MDH avtobus reyslari uchun chiptalarni tez va qulay sotib olish platformasi.</p></div>
+        <div><h4>🚌 Bu qanday xizmat?</h4><p style="font-size:13px; color:var(--muted); margin-top:6px;">Samarqand, Buxoro, Xiva va MDH avtobus reyslari uchun chiptalarni tez va qulay sotib olish platformasi.</p></div>
         <div><h4>🔒 Xavfsiz to'lovlar</h4><p style="font-size:13px; color:var(--muted); margin-top:6px;">Uzcard, Humo va xalqaro kartalar orqali himoyalangan onlayn to'lov va QR-chipta.</p></div>
         <div><h4>🎧 Aloqa markazi</h4><p style="font-size:13px; color:var(--muted); margin-top:6px;">Savollar bo'yicha + (998) 77 888 77 77 raqamiga murojaat qiling.</p></div>
       </div>
@@ -752,7 +893,7 @@
       navLogin: "Kirish",
       backHome: "← Asosiy sahifaga qaytish",
       heroTitle: "O'zbekiston bo'ylab har kunlik avtobus reyslari",
-      heroSub: "Shaharlararo va xalqaro avtobus chiptalari onlayn — UzBusTicket",
+      heroSub: "Samarqand, Buxoro, Xiva va xalqaro yo'nalishlarga onlayn chiptalar — UzBusTicket",
       popularBtn: "Ommabop yo'nalishlar ❯",
       tabIntercity: "Shaharlararo",
       tabInternational: "Xalqaro",
@@ -778,8 +919,11 @@
       maleBtn: "👨 Erkak",
       femaleBtn: "👩 Ayol",
       phoneLbl: "Telefon raqam",
-      luggageLbl: "Yuk vazni (kg) — 10 kg bepul, +10%/kg",
+      luggageLbl: "🧳 Yuk vazni (kg)",
+      free10Badge: "10 kg gacha BEPUL (+1%/kg)",
       cardLbl: "To'lov kartasi",
+      sumTicketsLabel: "Chiptalar",
+      sumLuggageLabel: "Ortiqcha yuk",
       sumTotal: "Jami to'lov:",
       payBtn: "💳 Onlayn to'lash va QR-chipta olish",
       help1Title: "Chiptani qanday sotib olish mumkin?",
@@ -795,7 +939,14 @@
       sendSmsBtn: "SMS kodini yuboring",
       loginTitle: "Kabinetga kirish",
       months: ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
-      tripCount: (n) => `${n} reys`
+      tripCount: (n) => `${n} reys`,
+      slides: [
+        { title: "Samarqand · Registon", sub: "Har kuni 08:00 va 14:00 reyslar" },
+        { title: "Buxoro · Poi Kalon", sub: "Qulay YUTONG laynerlari" },
+        { title: "Xiva · Ichan-Qal'a", sub: "Qadimiy Xorazm sayohati" },
+        { title: "Qozog'iston · Olmaota", sub: "Xalqaro avtobus qatnovlari" },
+        { title: "Rossiya · Moskva", sub: "To'g'ridan-to'g'ri xalqaro reyslar" }
+      ]
     },
     ru: {
       navAbout: "О нас",
@@ -806,7 +957,7 @@
       navLogin: "Войти",
       backHome: "← Вернуться на главную",
       heroTitle: "Ежедневные автобусные рейсы по Узбекистану",
-      heroSub: "Междугородние и международные автобусные билеты онлайн — UzBusTicket",
+      heroSub: "Самарканд, Бухара, Хива и международные рейсы онлайн — UzBusTicket",
       popularBtn: "Популярные направления ❯",
       tabIntercity: "Междугородние",
       tabInternational: "Международные",
@@ -832,8 +983,11 @@
       maleBtn: "👨 Мужчина",
       femaleBtn: "👩 Женщина",
       phoneLbl: "Номер телефона",
-      luggageLbl: "Багаж (кг) — до 10 кг бесплатно, +10%/кг",
+      luggageLbl: "🧳 Вес багажа (кг)",
+      free10Badge: "До 10 кг БЕСПЛАТНО (+1%/кг)",
       cardLbl: "Банковская карта",
+      sumTicketsLabel: "Билеты",
+      sumLuggageLabel: "Перевес багажа",
       sumTotal: "Итого к оплате:",
       payBtn: "💳 Оплатить онлайн и получить QR-билет",
       help1Title: "Как купить билет?",
@@ -849,21 +1003,28 @@
       sendSmsBtn: "Отправить SMS-код",
       loginTitle: "Вход в кабинет",
       months: ["Января","Февраля","Марта","Апреля","Мая","Июня","Июля","Августа","Сентября","Октября","Ноября","Декабря"],
-      tripCount: (n) => `${n} рейс`
+      tripCount: (n) => `${n} рейс`,
+      slides: [
+        { title: "Самарканд · Регистан", sub: "Ежедневные рейсы в 08:00 и 14:00" },
+        { title: "Бухара · Пои-Калян", sub: "Комфортабельные лайнеры YUTONG" },
+        { title: "Хива · Ичан-Кала", sub: "Путешествие в древний Хорезм" },
+        { title: "Казахстан · Алматы", sub: "Международные автобусные рейсы" },
+        { title: "Россия · Москва", sub: "Прямые международные рейсы" }
+      ]
     }
   };
 
   const HUDUDLAR = {
     "Toshkent shahri": ["Toshkent", "Yunusobod", "Chilonzor", "Mirzo Ulug'bek", "Sergeli"],
-    "Navoiy viloyati": ["Nurota", "Navoiy shahri", "Zarafshon", "Karmana"],
     "Samarqand viloyati": ["Samarqand shahri", "Urgut", "Kattaqo'rg'on", "Bulung'ur"],
     "Buxoro viloyati": ["Buxoro shahri", "G'ijduvon", "Kogon", "Qorako'l"],
+    "Xorazm viloyati": ["Xiva shahri", "Urganch shahri", "Xonqa"],
+    "Navoiy viloyati": ["Nurota", "Navoiy shahri", "Zarafshon", "Karmana"],
     "Andijon viloyati": ["Andijon shahri", "Asaka", "Shahrixon"],
     "Farg'ona viloyati": ["Farg'ona shahri", "Qo'qon", "Marg'ilon"],
     "Namangan viloyati": ["Namangan shahri", "Chust", "Pop"],
     "Qashqadaryo viloyati": ["Qarshi shahri", "Shahrisabz", "Kitob"],
-    "Surxondaryo viloyati": ["Termiz shahri", "Denov", "Boysun"],
-    "Xorazm viloyati": ["Urganch shahri", "Xiva shahri", "Xonqa"]
+    "Surxondaryo viloyati": ["Termiz shahri", "Denov", "Boysun"]
   };
 
   const XALQARO = {
@@ -880,7 +1041,6 @@
     "Xorazm viloyati": 980, "Qozog'iston": 850, "Qirg'iziston": 620, "Rossiya": 2900
   };
 
-  // Screenshot 10 dagi 49 o'rinli YUTONG joylashuvi (5 qator x 13 ustun)
   const SEAT_MATRIX_LAYOUT = [
     [45, 43, 41, 37, 33, 29, 25, 21, 17, 13, 9,  5, 1],
     [46, 44, 42, 38, 34, 30, 26, 22, 18, 14, 10, 6, 2],
@@ -896,13 +1056,27 @@
   let selectedGender = "Erkak";
   let activeCardIndex = 0;
   let currentAudio = null;
+  let currentSlideIdx = 0;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v8_bookings")) || {};
-  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v8_tickets")) || [];
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v10_bookings")) || {};
+  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v10_tickets")) || [];
   const myCards = [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
+
+  function showDestinationSlide(index) {
+    const slides = document.querySelectorAll(".dest-slide");
+    if (!slides.length) return;
+    currentSlideIdx = (index + slides.length) % slides.length;
+    slides.forEach((s, idx) => s.classList.toggle("active", idx === currentSlideIdx));
+  }
+
+  function nextDestinationSlide() {
+    showDestinationSlide(currentSlideIdx + 1);
+  }
+
+  setInterval(nextDestinationSlide, 3000);
 
   function toggleUiLang() {
     uiLang = uiLang === "uz" ? "ru" : "uz";
@@ -920,6 +1094,12 @@
       if (dict[key] && typeof dict[key] === "string") {
         el.textContent = dict[key];
       }
+    });
+    dict.slides.forEach((s, idx) => {
+      const tEl = document.querySelector(`[data-slide-title="${idx}"]`);
+      const sEl = document.querySelector(`[data-slide-sub="${idx}"]`);
+      if (tEl) tEl.textContent = s.title;
+      if (sEl) sEl.textContent = s.sub;
     });
   }
 
@@ -1060,7 +1240,7 @@
         24: "Erkak", 25: "Ayol", 27: "Erkak", 29: "Ayol", 31: "Ayol",
         33: "Ayol", 35: "Erkak", 37: "Erkak", 39: "Erkak", 40: "Erkak"
       };
-      localStorage.setItem("uzbusticket_v8_bookings", JSON.stringify(bookingsDB));
+      localStorage.setItem("uzbusticket_v10_bookings", JSON.stringify(bookingsDB));
     }
 
     const busyCount = Object.keys(bookingsDB[info.key]).length;
@@ -1137,7 +1317,8 @@
     const seatsCost = selectedSeats.length * info.stdPrice;
     const kg = Math.max(0, parseFloat(document.getElementById("luggageKg").value) || 0);
     const extraKg = Math.max(0, kg - 10);
-    const luggageCost = Math.round(seatsCost * 0.10 * extraKg);
+    // 10 kg dan oshgan har bir kilogramm uchun +1% qo'shimcha to'lov
+    const luggageCost = Math.round(seatsCost * 0.01 * extraKg);
     return { seatsCost, extraKg, luggageCost, totalCost: seatsCost + luggageCost };
   }
 
@@ -1194,8 +1375,8 @@
       });
     });
 
-    localStorage.setItem("uzbusticket_v8_bookings", JSON.stringify(bookingsDB));
-    localStorage.setItem("uzbusticket_v8_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbusticket_v10_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbusticket_v10_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCount();
     searchRoute();
