@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UzBusTicket — O'zbekiston bo'ylab avtobus chiptalari</title>
-  <!-- Haqiqiy skanerlanuvchi QR-kod va PDF generatsiya kutubxonalari -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
@@ -107,7 +106,7 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
 
-    /* HERO BANNER (WITHOUT CITY CAROUSEL) */
+    /* HERO BANNER */
     .hero-section {
       background: linear-gradient(135deg, #0066e6 0%, #0052cc 100%);
       color: #fff; padding: 30px 20px 80px;
@@ -228,37 +227,42 @@
     .swatch { width: 15px; height: 15px; border-radius: 4px; display: inline-block; }
 
     .horizontal-bus-shell {
-      background: var(--surface-2);
-      border: 2px solid var(--border);
+      background: var(--surface);
+      border: 2px solid #cbd5e1;
       border-radius: 28px;
-      padding: 22px 18px;
+      padding: 24px 20px;
       overflow-x: auto;
+    }
+    body.dark-mode .horizontal-bus-shell {
+      background: var(--surface-2);
+      border-color: var(--border);
     }
     .bus-cabin-layout {
       display: flex;
       align-items: stretch;
-      gap: 16px;
-      min-width: 720px;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 780px;
     }
     .seats-matrix {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(13, 44px);
-      grid-template-rows: repeat(5, 44px);
-      gap: 9px 7px;
+      grid-template-columns: repeat(13, 46px);
+      grid-template-rows: repeat(5, 46px);
+      gap: 10px 8px;
       align-items: center;
       justify-items: center;
       justify-content: space-between;
     }
     .aisle-space {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
     }
 
     .driver-cockpit {
-      width: 84px;
-      border-left: 2px dashed var(--border);
-      padding-left: 14px;
+      width: 96px;
+      border-left: 2px dashed #cbd5e1;
+      padding-left: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -266,37 +270,46 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
+    }
+    body.dark-mode .driver-cockpit {
+      border-left-color: var(--border);
     }
     .front-door-box {
       width: 100%;
-      padding: 5px 4px;
+      padding: 6px 6px;
       border-radius: 8px;
-      background: rgba(0, 102, 230, 0.1);
-      border: 1px solid rgba(0, 102, 230, 0.25);
-      color: var(--primary);
+      background: #e6f0ff;
+      border: 1px solid #bfdbfe;
+      color: #0066e6;
       text-align: center;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
+    }
+    body.dark-mode .front-door-box {
+      background: rgba(29, 116, 245, 0.16);
+      border-color: rgba(29, 116, 245, 0.35);
+      color: #60a5fa;
     }
     .driver-rig {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 6px;
+      border-radius: 16px;
+      padding: 10px 8px;
       width: 100%;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
     }
 
-    /* REALISTIC ARMCHAIR SEAT BUTTON */
+    /* REALISTIC ARMCHAIR SEAT BUTTON (MATCHING SCREENSHOT) */
     .armchair-seat {
       position: relative;
-      width: 42px;
-      height: 38px;
-      border-radius: 8px 12px 12px 8px;
+      width: 44px;
+      height: 40px;
+      border-radius: 9px 13px 13px 9px;
       border: none;
       background: var(--seat-free);
       color: #ffffff;
@@ -307,31 +320,31 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.15s, box-shadow 0.15s;
-      box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.16), 0 2px 5px rgba(0,0,0,0.08);
+      box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.14), 0 2px 5px rgba(15, 23, 42, 0.08);
     }
     .armchair-seat::before,
     .armchair-seat::after {
       content: "";
       position: absolute;
       left: 3px;
-      width: 24px;
+      width: 26px;
       height: 4px;
       border-radius: 3px;
       background: inherit;
-      filter: brightness(0.9);
+      filter: brightness(0.92);
     }
-    .armchair-seat::before { top: -3px; }
-    .armchair-seat::after { bottom: -3px; }
+    .armchair-seat::before { top: -3.5px; }
+    .armchair-seat::after { bottom: -3.5px; }
 
     .armchair-seat:hover:not(.state-blocked) {
-      transform: scale(1.09);
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+      transform: scale(1.08);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
       z-index: 3;
     }
-    .armchair-seat.state-male { background: var(--seat-male); color: #fff; }
-    .armchair-seat.state-female { background: var(--seat-female); color: var(--seat-female-text); }
-    .armchair-seat.state-selected { background: var(--seat-selected); color: #fff; transform: scale(1.09); }
-    .armchair-seat.state-blocked { background: var(--seat-blocked); color: #fff; cursor: not-allowed; opacity: 0.85; }
+    .armchair-seat.state-male { background: var(--seat-male); color: #ffffff; }
+    .armchair-seat.state-female { background: var(--seat-female); color: #ffffff; text-shadow: 0 1px 2px rgba(157, 23, 77, 0.25); }
+    .armchair-seat.state-selected { background: var(--seat-selected); color: #ffffff; transform: scale(1.08); }
+    .armchair-seat.state-blocked { background: var(--seat-blocked); color: #ffffff; cursor: not-allowed; opacity: 0.9; }
 
     .gender-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 14px; }
     .g-btn {
@@ -695,26 +708,26 @@
                 <div class="front-door-box">🚪 <span data-i18n="doorLbl">Kirish</span></div>
 
                 <div class="driver-rig">
-                  <svg width="48" height="62" viewBox="0 0 60 76" fill="none">
-                    <circle cx="38" cy="20" r="13" stroke="#0f172a" stroke-width="3.5" fill="#e2e8f0"/>
-                    <circle cx="38" cy="20" r="3.5" fill="#0066e6"/>
-                    <line x1="26" y1="20" x2="50" y2="20" stroke="#0f172a" stroke-width="2.5"/>
-                    <line x1="38" y1="20" x2="38" y2="32" stroke="#0f172a" stroke-width="2.5"/>
-                    <rect x="10" y="38" width="28" height="26" rx="7" fill="#1e293b"/>
-                    <rect x="6" y="36" width="7" height="30" rx="3.5" fill="#0066e6"/>
-                    <rect x="14" y="33" width="20" height="5" rx="2.5" fill="#64748b"/>
-                    <rect x="14" y="64" width="20" height="5" rx="2.5" fill="#64748b"/>
+                  <svg width="52" height="66" viewBox="0 0 60 76" fill="none">
+                    <circle cx="40" cy="20" r="13" stroke="#0f172a" stroke-width="3.6" fill="#e2e8f0"/>
+                    <circle cx="40" cy="20" r="3.5" fill="#0066e6"/>
+                    <line x1="28" y1="20" x2="52" y2="20" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="40" y1="20" x2="40" y2="33" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="11" y="39" width="27" height="25" rx="7" fill="#1e293b"/>
+                    <rect x="6" y="37" width="7" height="29" rx="3.5" fill="#0066e6"/>
+                    <rect x="15" y="34" width="19" height="5" rx="2.5" fill="#64748b"/>
+                    <rect x="15" y="64" width="19" height="5" rx="2.5" fill="#64748b"/>
                   </svg>
                   <span style="color:var(--text); font-weight:800; font-size:11px;" data-i18n="driverLbl">Haydovchi</span>
                 </div>
 
-                <div style="font-size:10px; color:var(--muted);">YUTONG</div>
+                <div style="font-size:10px; color:var(--muted); letter-spacing:0.06em;">YUTONG</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- CHECKOUT PANEL WITH FULL NAME FIELD BEFORE PHONE NUMBER -->
+        <!-- CHECKOUT PANEL -->
         <div class="panel-card">
           <h3 style="margin-bottom:14px;" data-i18n="checkoutTitle">🧾 Buyurtma va To'lov</h3>
           <div id="selectedChips" style="min-height:30px; margin-bottom:12px; font-size:13px; color:var(--muted);">
@@ -1104,14 +1117,14 @@
   let uiLang = "uz";
   let routeMode = "intercity";
   let voiceEnabled = true;
-  let selectedSeats = [];
+  let selectedSeats = [3, 4];
   let selectedGender = "Erkak";
   let activeCardIndex = 0;
   let currentAudio = null;
 
-  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v15_bookings")) || {};
-  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v15_tickets")) || [];
-  let myCards = JSON.parse(localStorage.getItem("uzbusticket_v15_cards")) || [
+  let bookingsDB = JSON.parse(localStorage.getItem("uzbusticket_v16_bookings")) || {};
+  let myTickets = JSON.parse(localStorage.getItem("uzbusticket_v16_tickets")) || [];
+  let myCards = JSON.parse(localStorage.getItem("uzbusticket_v16_cards")) || [
     { num: "8600 49** **** 3412", exp: "09/28", type: "UZCARD" },
     { num: "9860 12** **** 8890", exp: "11/27", type: "HUMO" }
   ];
@@ -1282,8 +1295,8 @@
     }
   }
 
-  function searchRoute() {
-    selectedSeats = [];
+  function searchRoute(keepInitialSelection = false) {
+    if (!keepInitialSelection) selectedSeats = [];
     const info = getRouteDetails();
     if (!bookingsDB[info.key]) {
       bookingsDB[info.key] = {
@@ -1293,7 +1306,7 @@
         24: "Erkak", 25: "Ayol", 27: "Erkak", 29: "Ayol", 31: "Ayol",
         33: "Ayol", 35: "Erkak", 37: "Erkak", 39: "Erkak", 40: "Erkak"
       };
-      localStorage.setItem("uzbusticket_v15_bookings", JSON.stringify(bookingsDB));
+      localStorage.setItem("uzbusticket_v16_bookings", JSON.stringify(bookingsDB));
     }
 
     const busyCount = Object.keys(bookingsDB[info.key]).length;
@@ -1414,7 +1427,7 @@
 
     const masked = `${raw.slice(0,4)} ${raw.slice(4,6)}** **** ${raw.slice(12,16)}`;
     myCards.push({ num: masked, exp, type });
-    localStorage.setItem("uzbusticket_v15_cards", JSON.stringify(myCards));
+    localStorage.setItem("uzbusticket_v16_cards", JSON.stringify(myCards));
     activeCardIndex = myCards.length - 1;
     document.getElementById("newCardNum").value = "";
     document.getElementById("newCardExp").value = "";
@@ -1465,8 +1478,8 @@
       });
     });
 
-    localStorage.setItem("uzbusticket_v15_bookings", JSON.stringify(bookingsDB));
-    localStorage.setItem("uzbusticket_v15_tickets", JSON.stringify(myTickets));
+    localStorage.setItem("uzbusticket_v16_bookings", JSON.stringify(bookingsDB));
+    localStorage.setItem("uzbusticket_v16_tickets", JSON.stringify(myTickets));
     closeModal("smsModal");
     updateTicketCount();
     searchRoute();
@@ -1696,7 +1709,7 @@
   document.getElementById("dateInput").min = today;
   renderCards();
   updateTicketCount();
-  searchRoute();
+  searchRoute(true);
   checkScannedTicketFromUrl();
 </script>
 </body>
